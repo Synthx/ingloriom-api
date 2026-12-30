@@ -1,0 +1,30 @@
+namespace ingloriom
+
+@derive(std.Json, Copy, Eq, Show)
+@std.Json(rename_all: "lowercase")
+pub enum MonsterType { Archmonster, Boss }
+
+/// Newtype over `Vec<str>`, so that this package can implement its SQL conversions.
+@derive(Eq, Show)
+pub struct ZoneIds {
+    pub ids: Vec<str>,
+}
+
+@derive(std.Json, Eq, Show)
+@std.Json(rename_all: "camelCase")
+pub struct Monster {
+    pub id: str,
+    pub type: MonsterType,
+    pub name: str,
+    pub step: u64,
+    pub min_level: u64,
+    pub max_level: Option<u64>,
+    pub zone_ids: Vec<str>,
+    pub captured_at: Option<common.Timestamp>,
+}
+
+pub fn Monster.from_entity(move entity: MonsterEntity) -> Monster {
+    let MonsterEntity { id, type, name, step, min_level, max_level, zone_ids, captured_at, .. } = move entity
+    let ZoneIds { ids } = move zone_ids
+    Monster { id, type, name, step, min_level, max_level, zone_ids: move ids, captured_at }
+}

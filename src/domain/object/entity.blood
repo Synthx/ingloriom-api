@@ -1,0 +1,36 @@
+namespace ingloriom
+
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "objects")
+pub struct ObjectEntity {
+    pub id: u64,
+    pub name: str,
+    pub level: u64,
+    pub icon_id: u64,
+    pub type_id: u64,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub created_at: common.Timestamp,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub updated_at: common.Timestamp,
+}
+
+impl common.Auditable for ObjectEntity {
+    fn created_at(x: ObjectEntity) -> common.Timestamp { x.created_at }
+    fn updated_at(x: ObjectEntity) -> common.Timestamp { x.updated_at }
+}
+
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "object_types")
+pub struct ObjectTypeEntity {
+    pub id: u64,
+    pub name: str,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub created_at: common.Timestamp,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub updated_at: common.Timestamp,
+}
+
+impl common.Auditable for ObjectTypeEntity {
+    fn created_at(x: ObjectTypeEntity) -> common.Timestamp { x.created_at }
+    fn updated_at(x: ObjectTypeEntity) -> common.Timestamp { x.updated_at }
+}

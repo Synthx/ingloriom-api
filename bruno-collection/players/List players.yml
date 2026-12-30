@@ -1,0 +1,28 @@
+info:
+  name: List players
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/players"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  All players, by ascending creation date.
+
+  Database failures answer `503` when temporary, `500` otherwise, as RFC 7807 problem details.

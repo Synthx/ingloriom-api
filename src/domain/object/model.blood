@@ -1,0 +1,28 @@
+namespace ingloriom
+
+@derive(std.Json, Eq, Show)
+@std.Json(rename_all: "camelCase")
+pub struct Object {
+    pub id: u64,
+    pub name: str,
+    pub level: u64,
+    pub icon_id: u64,
+    pub type_id: u64,
+}
+
+pub fn Object.from_entity(move entity: ObjectEntity) -> Object {
+    let ObjectEntity { id, name, level, icon_id, type_id, .. } = move entity
+    Object { id, name, level, icon_id, type_id }
+}
+
+@derive(std.Json, Eq, Show)
+@std.Json(rename_all: "camelCase")
+pub struct ObjectType {
+    pub id: u64,
+    pub name: str,
+}
+
+pub fn ObjectType.from_entity(move entity: ObjectTypeEntity) -> ObjectType {
+    let ObjectTypeEntity { id, name, .. } = move entity
+    ObjectType { id, name }
+}

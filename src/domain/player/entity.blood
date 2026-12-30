@@ -1,0 +1,17 @@
+namespace ingloriom
+
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "players")
+pub struct PlayerEntity {
+    pub id: str,
+    pub email: str,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub created_at: common.Timestamp,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub updated_at: common.Timestamp,
+}
+
+impl common.Auditable for PlayerEntity {
+    fn created_at(x: PlayerEntity) -> common.Timestamp { x.created_at }
+    fn updated_at(x: PlayerEntity) -> common.Timestamp { x.updated_at }
+}

@@ -1,0 +1,35 @@
+info:
+  name: Create a player
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/players"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "ada@example.com"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.email
+      operator: eq
+      value: "ada@example.com"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Creates a player. The server generates its `id`.
+
+  An email already in use, ignoring case, answers `409`, a malformed body or an empty email `422`. Database failures answer `503` when temporary, `500` otherwise, as RFC 7807 problem details.

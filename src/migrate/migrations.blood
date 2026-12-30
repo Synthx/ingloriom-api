@@ -1,0 +1,128 @@
+namespace ingloriom.migrate
+
+/// Append only: never edit an applied migration (its checksum is recorded), and a new version must
+/// be higher than every applied one.
+fn migrations() -> Vec<sql.Migration> {
+    [
+        sql.Migration {
+            version: 20261229120000,
+            name: "create_soul_stones",
+            up: r#"
+CREATE TABLE soul_stones (
+    id        TEXT   PRIMARY KEY CHECK (id IN ('small', 'medium', 'large', 'huge')),
+    name      TEXT   NOT NULL,
+    max_level BIGINT NOT NULL CHECK (max_level > 0)
+);
+"#,
+        },
+        sql.Migration {
+            version: 20261229120100,
+            name: "seed_soul_stones",
+            up: r#"
+INSERT INTO soul_stones (id, name, max_level) VALUES
+    ('small',  'Petite pierre d''âme',  50),
+    ('medium', 'Moyenne pierre d''âme', 100),
+    ('large',  'Grande pierre d''âme',  150),
+    ('huge',   'Énorme pierre d''âme',  190);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120000,
+            name: "create_objects",
+            up: r#"
+CREATE TABLE objects (
+    id      BIGINT PRIMARY KEY,
+    name    TEXT   NOT NULL,
+    level   BIGINT NOT NULL CHECK (level >= 0),
+    icon_id BIGINT NOT NULL,
+    type_id BIGINT NOT NULL
+);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120100,
+            name: "create_object_types",
+            up: r#"
+CREATE TABLE object_types (
+    id   BIGINT PRIMARY KEY,
+    name TEXT   NOT NULL
+);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120200,
+            name: "add_objects_type_id_fkey",
+            up: r#"
+ALTER TABLE objects
+    ADD CONSTRAINT objects_type_id_fkey FOREIGN KEY (type_id) REFERENCES object_types (id);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120300,
+            name: "add_audit_columns",
+            up: r#"
+ALTER TABLE soul_stones
+    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE objects
+    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+ALTER TABLE object_types
+    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+"#,
+        },
+        sql.Migration {
+            version: 20261230120400,
+            name: "create_zones",
+            up: r#"
+CREATE TABLE zones (
+    id         TEXT        PRIMARY KEY,
+    name       TEXT        NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120500,
+            name: "create_monsters",
+            up: r#"
+CREATE TABLE monsters (
+    id          TEXT        PRIMARY KEY,
+    type        TEXT        NOT NULL CHECK (type IN ('archmonster', 'boss')),
+    name        TEXT        NOT NULL,
+    step        BIGINT      NOT NULL CHECK (step > 0),
+    min_level   BIGINT      NOT NULL CHECK (min_level > 0),
+    max_level   BIGINT      CHECK (max_level >= min_level),
+    zone_ids    TEXT ARRAY  NOT NULL,
+    captured_at TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120600,
+            name: "create_users",
+            up: r#"
+CREATE TABLE users (
+    id         TEXT        PRIMARY KEY,
+    email      TEXT        NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+"#,
+        },
+        sql.Migration {
+            version: 20261230120700,
+            name: "rename_users_to_players",
+            up: r#"
+ALTER TABLE users RENAME TO players;
+ALTER TABLE players RENAME CONSTRAINT users_pkey TO players_pkey;
+ALTER TABLE players ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
+CREATE UNIQUE INDEX players_email_key ON players (lower(email));
+"#,
+        },
+    ]
+}

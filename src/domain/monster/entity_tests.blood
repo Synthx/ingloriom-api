@@ -1,0 +1,18 @@
+namespace ingloriom
+
+test "every monster type round-trips through SQL" {
+    for name in ["archmonster", "boss"] {
+        let type: MonsterType = sql.FromVal.from_val(sql.text(name))?
+        assert sql.ToVal.to_val(type)? == sql.text(name)
+    }
+}
+
+test "zone ids round-trip through a PostgreSQL array" {
+    for array in ["{}", "{\"astrub\",\"a,b\"}"] {
+        let zones: ZoneIds = sql.FromVal.from_val(sql.text(array))?
+        let decoded: ZoneIds = sql.FromVal.from_val(sql.ToVal.to_val(zones)?)?
+        assert decoded == zones
+    }
+    let zones: ZoneIds = sql.FromVal.from_val(sql.text("{astrub,\"a,b\"}"))?
+    assert zones == ZoneIds { ids: ["astrub", "a,b"] }
+}

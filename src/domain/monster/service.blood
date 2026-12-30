@@ -1,0 +1,16 @@
+namespace ingloriom
+
+layer Monsters.Live: Monsters needs { MonsterRepository } {
+    fn list() -> Vec<Monster> fails { common.RestError } {
+        let monsters = MonsterRepository.list()?
+        [Monster.from_entity(move monster) for monster in move monsters]
+    }
+
+    fn get(id: str) -> Monster fails { common.RestError } {
+        let found = MonsterRepository.find(id)?
+        let .Some(monster) = move found else {
+            fail .Missing { resource: "monster", name: id.clone() }
+        }
+        Monster.from_entity(move monster)
+    }
+}

@@ -1,0 +1,42 @@
+namespace ingloriom.common
+
+@derive(Eq, Show)
+pub enum RestError {
+    Missing { resource: str, name: str },
+    Conflict { client_detail: str },
+    Invalid { client_detail: str },
+    Unavailable { kind: ErrorKind, client_detail: str },
+    Broken { kind: ErrorKind, client_detail: str },
+}
+
+impl http.Status for RestError {
+    fn status(e: Self) -> u16 {
+        match e {
+            .Missing { .. } => 404,
+            .Conflict { .. } => 409,
+            .Invalid { .. } => 422,
+            .Unavailable { .. } => 503,
+            .Broken { .. } => 500,
+        }
+    }
+}
+
+impl http.Problem for RestError {
+    fn into_problem(move value: Self) -> http.ProblemDetails {
+        let status = http.status_of(value)
+        let detail = match value {
+            .Missing { resource, name } => "no ${resource} named ${name}",
+            .Conflict { client_detail } | .Invalid { client_detail } => client_detail,
+            .Unavailable { client_detail, .. } | .Broken { client_detail, .. } => client_detail,
+        }
+        http.ProblemDetails { detail, ..http.ProblemDetails.from_status(status) }
+    }
+}
+
+pub fn log_and_fail_database<T>(e: sql.Error) -> T needs { std.Log } fails { RestError } {
+    std.Log.error("Database query failed: ${e}")
+    match e {
+        .Connection | .Busy | .Timeout => fail .Unavailable { kind: .Database, client_detail: "the database did not answer, try again" },
+        _ => fail .Broken { kind: .Database, client_detail: "a database query failed" },
+    }
+}

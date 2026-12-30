@@ -1,0 +1,10 @@
+namespace ingloriom
+
+@derive(http.Api)
+service Monsters {
+    @http.get(path: "/")
+    fn list() -> Vec<Monster> fails { common.RestError }
+
+    @http.get(path: "/{id}")
+    fn get(id: str) -> Monster fails { common.RestError }
+}

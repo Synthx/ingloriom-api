@@ -1,0 +1,21 @@
+namespace ingloriom
+
+fn push_monsters() needs { sql.RecorderCtrl } fails { sql.Error, std.Malformed } {
+    let at = common.audit_date()?
+    sql.RecorderCtrl.push_rows(sql.Rows {
+        columns: ["id", "type", "name", "step", "min_level", "max_level", "zone_ids", "captured_at", "created_at", "updated_at"],
+        items: [
+            sql.Record { vals: [sql.text("a"), sql.text("archmonster"), sql.text("A"), sql.int(1), sql.int(10), sql.int(20), sql.text("{astrub,\"a,b\"}"), sql.ToVal.to_val(at)?, sql.ToVal.to_val(at)?, sql.ToVal.to_val(at)?] },
+            sql.Record { vals: [sql.text("b"), sql.text("boss"), sql.text("B"), sql.int(2), sql.int(30), sql.Val.Null, sql.text("{}"), sql.Val.Null, sql.ToVal.to_val(at)?, sql.ToVal.to_val(at)?] },
+        ],
+    })
+}
+
+test "GET /monsters flattens zone ids and keeps optional fields" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        push_monsters()?
+        let res = http.call(.Get, "/monsters")
+        assert res.status == 200
+        assert res.body == http.Body.Text(r#"[{"id":"a","type":"archmonster","name":"A","step":1,"minLevel":10,"maxLevel":20,"zoneIds":["astrub","a,b"],"capturedAt":"2026-12-30T07:15:00Z"},{"id":"b","type":"boss","name":"B","step":2,"minLevel":30,"maxLevel":null,"zoneIds":[],"capturedAt":null}]"#)
+    }
+}

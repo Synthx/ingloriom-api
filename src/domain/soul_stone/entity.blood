@@ -1,0 +1,41 @@
+namespace ingloriom
+
+impl sql.ToVal for SoulStoneSize {
+    fn to_val(size: SoulStoneSize) -> sql.Val fails { sql.Error } {
+        match size {
+            .Small => sql.text("small"),
+            .Medium => sql.text("medium"),
+            .Large => sql.text("large"),
+            .Huge => sql.text("huge"),
+        }
+    }
+}
+
+impl sql.FromVal for SoulStoneSize {
+    fn from_val(v: sql.Val) -> SoulStoneSize fails { sql.Error } {
+        match v {
+            .Text("small") => .Small,
+            .Text("medium") => .Medium,
+            .Text("large") => .Large,
+            .Text("huge") => .Huge,
+            _ => fail sql.Error.Decode,
+        }
+    }
+}
+
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "soul_stones")
+pub struct SoulStoneEntity {
+    pub id: SoulStoneSize,
+    pub name: str,
+    pub max_level: u64,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub created_at: common.Timestamp,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub updated_at: common.Timestamp,
+}
+
+impl common.Auditable for SoulStoneEntity {
+    fn created_at(x: SoulStoneEntity) -> common.Timestamp { x.created_at }
+    fn updated_at(x: SoulStoneEntity) -> common.Timestamp { x.updated_at }
+}

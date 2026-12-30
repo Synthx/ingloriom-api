@@ -1,0 +1,19 @@
+name: ingloriom
+version: 1.0.0
+description: APM project for ingloriom
+author: Taniel Rémi
+targets:
+  - claude
+dependencies:
+  apm:
+    - git: mattpocock/skills#1.3.2
+      skills:
+        - domain-modeling
+        - pr
+        - implement
+        - grill-me
+        - grilling
+        - to-spec
+        - retro
+        - writing-for-agents
+    - path: ./skills

@@ -1,0 +1,15 @@
+namespace ingloriom
+
+layer Players.Live: Players needs { PlayerRepository } {
+    fn list() -> Vec<Player> fails { common.RestError } {
+        let players = PlayerRepository.list()?
+        [Player.from_entity(move player) for player in move players]
+    }
+
+    fn create(new_player: CreatePlayerRequest) -> http.With<Player> fails { common.RestError } {
+        if new_player.email == "" { fail .Invalid { client_detail: "an email is required" } }
+
+        let player = PlayerRepository.create(new_player.email)?
+        http.With.created(Player.from_entity(move player))
+    }
+}

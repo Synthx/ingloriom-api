@@ -1,0 +1,39 @@
+namespace ingloriom
+
+fn large_stone() -> SoulStoneEntity fails { std.Malformed } {
+    SoulStoneEntity { id: .Large, name: "Grande pierre d'âme", max_level: 150, created_at: common.audit_date()?, updated_at: common.audit_date()? }
+}
+
+fn push_soul_stones(stones: [SoulStoneEntity]) needs { sql.RecorderCtrl } fails { sql.Error } {
+    let items: Vec<sql.Record> = []
+    for stone in stones {
+        items.push(sql.Record { vals: [sql.ToVal.to_val(stone.id)?, sql.text(stone.name), sql.int(stone.max_level.to_i64()), sql.ToVal.to_val(stone.created_at)?, sql.ToVal.to_val(stone.updated_at)?] })
+    }
+    sql.RecorderCtrl.push_rows(sql.Rows { columns: ["id", "name", "max_level", "created_at", "updated_at"], items })
+}
+
+test "GET /soul-stones/{id} returns that soul stone" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        push_soul_stones([large_stone()?])?
+        let res = http.call(.Get, "/soul-stones/large")
+        assert res.status == 200
+        assert res.content_type == "application/json"
+        assert res.body == http.Body.Text(r#"{"id":"large","name":"Grande pierre d'âme","maxLevel":150}"#)
+    }
+}
+
+test "soul stone missing from the database gets a 404" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        push_soul_stones([])?
+        assert http.call(.Get, "/soul-stones/large").status == 404
+    }
+}
+
+test "database errors get a 503 when temporary, else a 500" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        sql.RecorderCtrl.push_rows_err(.Connection)
+        assert http.call(.Get, "/soul-stones").status == 503
+        sql.RecorderCtrl.push_rows_err(.Decode)
+        assert http.call(.Get, "/soul-stones/large").status == 500
+    }
+}

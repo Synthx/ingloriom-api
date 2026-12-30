@@ -1,0 +1,10 @@
+namespace ingloriom
+
+@derive(http.Api)
+service SoulStones {
+    @http.get(path: "/")
+    fn list() -> Vec<SoulStone> fails { common.RestError }
+
+    @http.get(path: "/{id}")
+    fn get(id: SoulStoneSize) -> SoulStone fails { common.RestError }
+}

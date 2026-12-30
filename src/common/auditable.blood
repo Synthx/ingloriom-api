@@ -1,0 +1,50 @@
+namespace ingloriom.common
+
+@derive(Copy, Eq, Show)
+pub struct Timestamp {
+    pub at: std.time.Timestamp,
+}
+
+impl sql.ToVal for Timestamp {
+    fn to_val(t: Timestamp) -> sql.Val fails { sql.Error } {
+        sql.text(std.time.format_rfc3339(t.at))
+    }
+}
+
+impl sql.FromVal for Timestamp {
+    fn from_val(v: sql.Val) -> Timestamp fails { sql.Error } {
+        match v {
+            .Text(text) => try {
+                Timestamp { at: pg.Timestamptz.parse(text)?.to_timestamp()? }
+            } catch { _ => fail sql.Error.Decode },
+            _ => fail sql.Error.Decode,
+        }
+    }
+}
+
+impl std.Json for Timestamp {
+    fn to_json(t: Timestamp, mut out: [u8], mut at: u64) {
+        std.Json.to_json(std.time.format_rfc3339(t.at), mut out, mut at)
+    }
+
+    fn from_json(bytes: [u8], mut at: u64) -> Timestamp fails { std.json.Bad } {
+        Timestamp.from_json_at(bytes, mut at, 0)?
+    }
+
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Timestamp fails { std.json.Bad } {
+        let start = at
+        let text = std.json.get_str(bytes, mut at)?
+        try {
+            Timestamp { at: std.time.parse_rfc3339(text)? }
+        } catch { _ => fail std.json.Bad { at: start, expected: "RFC 3339 timestamp", found: .Other } }
+    }
+
+    fn absent() -> Timestamp fails { std.json.Bad } {
+        fail std.json.Bad { at: 0, expected: "RFC 3339 timestamp", found: .Missing }
+    }
+}
+
+pub trait Auditable {
+    fn created_at(x: Self) -> Timestamp
+    fn updated_at(x: Self) -> Timestamp
+}

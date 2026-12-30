@@ -1,0 +1,37 @@
+namespace ingloriom.common
+
+fn audit_date() -> Timestamp fails { std.Malformed } {
+    Timestamp { at: std.time.parse_rfc3339("2026-12-30T07:15:00Z")? }
+}
+
+test "timestamp reads the PostgreSQL text format" {
+    let read: Timestamp = sql.FromVal.from_val(sql.text("2026-12-30 07:15:00+00"))?
+    assert read == audit_date()?
+    let offset: Timestamp = sql.FromVal.from_val(sql.text("2026-12-30 09:15:00.5+02"))?
+    assert std.json.encode(offset) == r#""2026-12-30T07:15:00.5Z""#
+}
+
+test "timestamp round-trips through SQL and JSON" {
+    let read: Timestamp = sql.FromVal.from_val(sql.ToVal.to_val(audit_date()?)?)?
+    assert read == audit_date()?
+    let text = std.json.encode(audit_date()?)
+    assert text == r#""2026-12-30T07:15:00Z""#
+    assert std.json.decode<Timestamp>(text)? == audit_date()?
+}
+
+test "malformed timestamps are rejected" {
+    for text in [r#""yesterday""#, "12", "null"] {
+        let rejected = try {
+            let _ = std.json.decode<Timestamp>(text)?
+            false
+        } catch { std.json.Bad { .. } => true }
+        assert rejected
+    }
+    for val in [sql.text("yesterday"), sql.int(12), sql.null()] {
+        let rejected = try {
+            let _: Timestamp = sql.FromVal.from_val(val)?
+            false
+        } catch { sql.Error.Decode => true, _ => ? }
+        assert rejected
+    }
+}

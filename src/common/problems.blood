@@ -1,0 +1,27 @@
+namespace ingloriom.common
+
+fn routing_problem(answer: http.Response) -> http.Response {
+    let detail = if answer.status == 405 {
+        "This resource does not support the request method."
+    } else {
+        "No resource exists at this path."
+    }
+    let problem = http.problem(answer.status, detail)
+    problem.headers = answer.headers.clone()
+    problem
+}
+
+fn handle_with_problems(mut req: http.Request) -> http.Response needs { http.App } {
+    if http.unmatched_response(req) is .Some(answer) { return routing_problem(answer) }
+    http.App.handle(mut req)
+}
+
+layer App.Problems: http.App needs { http.App } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        handle_with_problems(mut req)
+    }
+}

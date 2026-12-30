@@ -1,0 +1,8 @@
+namespace ingloriom.common
+
+pub fn load_env_over_dotenv(keys: [str]) -> config.Snapshot needs { std.sys.Env, std.sys.Fs } fails { config.Error } {
+    config.Loader.new()
+        .with_dotenv_file(".env", true)
+        .with_env_keys(keys)
+        .finish()?
+}

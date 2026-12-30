@@ -1,0 +1,38 @@
+namespace ingloriom.migrate
+
+@derive(Eq, Show)
+pub enum MigrateError {
+    InvalidSettings(config.Error),
+    InvalidDatabaseUrl,
+    Database(sql.Error),
+}
+
+/// Takes no lock: `sql.migrate` assumes a single migrator at a time.
+pub fn main() fails { MigrateError } {
+    provide { std.sys.Host, crypto.Unaudited, tls.Unaudited } {
+        let settings = try { load_migrate_settings()? } catch { e => {
+            std.sys.Stdio.eprintln("Invalid settings: ${e}")
+            fail MigrateError.InvalidSettings(e)
+        } }
+        let pool = try { ingloriom.common.load_pool_config(settings.database_url)? } catch { _ => fail MigrateError.InvalidDatabaseUrl }
+        std.sys.Stdio.eprintln("Migrating ${pool.pg.database} on ${pool.pg.host}:${pool.pg.port}")
+
+        try {
+            provide { sql.pg.Open(pool) } { apply_migrations()? }
+        } catch { e => fail MigrateError.Database(e) }
+    }
+}
+
+fn apply_migrations() needs { sql.Db, sql.pg.Pg, std.sys.Clock, std.sys.Stdio } fails { sql.Error } {
+    let timer = std.time.Timer.start()
+    let applied = try { sql.migrate(migrations())? } catch { e => {
+        std.sys.Stdio.eprintln("Migration failed after ${timer.elapsed_ms()} ms: ${e}")
+        if sql.pg.Pg.last_server_error() is .Some(server) {
+            std.sys.Stdio.eprintln("${server.severity} ${server.code}: ${server.message}")
+            if server.detail != "" { std.sys.Stdio.eprintln("Detail: ${server.detail}") }
+            if server.hint != "" { std.sys.Stdio.eprintln("Hint: ${server.hint}") }
+        }
+        fail e
+    } }
+    std.sys.Stdio.eprintln("Applied ${applied} migration(s) in ${timer.elapsed_ms()} ms")
+}

@@ -1,0 +1,19 @@
+namespace ingloriom
+
+@derive(http.Api)
+service Objects {
+    @http.get(path: "/")
+    fn list() -> Vec<Object> fails { common.RestError }
+
+    @http.get(path: "/{id}")
+    fn get(id: u64) -> Object fails { common.RestError }
+}
+
+@derive(http.Api)
+service ObjectTypes {
+    @http.get(path: "/")
+    fn list() -> Vec<ObjectType> fails { common.RestError }
+
+    @http.get(path: "/{id}")
+    fn get(id: u64) -> ObjectType fails { common.RestError }
+}

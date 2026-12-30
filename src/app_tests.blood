@@ -1,0 +1,42 @@
+namespace ingloriom
+
+test "unknown path gets a 404 problem" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        let res = http.call(.Get, "/nope")
+        assert res.status == 404
+        assert res.content_type == http.PROBLEM_MEDIA_TYPE
+        assert res.body == http.Body.Text(r#"{"title":"Not Found","status":404,"detail":"No resource exists at this path."}"#)
+    }
+}
+
+test "wrong method gets a 405 problem with Allow" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        let res = http.call(.Post, "/soul-stones")
+        assert res.status == 405
+        assert res.content_type == http.PROBLEM_MEDIA_TYPE
+        assert res.headers == "Allow: GET, HEAD\r\n"
+        assert res.body == http.Body.Text(r#"{"title":"Method Not Allowed","status":405,"detail":"This resource does not support the request method."}"#)
+    }
+}
+
+test "requests without the API key get a 401 problem" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.ProblemsBehindApiKey(std.Redacted.new("secret")) } {
+        for headers in ["", "X-API-Key: \r\n", "X-API-Key: wrong\r\n", "X-API-Key: secret2\r\n"] {
+            for path in ["/soul-stones", "/nope"] {
+                let res = http.call(.Get, path, headers)
+                assert res.status == 401
+                assert res.content_type == http.PROBLEM_MEDIA_TYPE
+                assert res.header("WWW-Authenticate") == .Some("ApiKey")
+                assert res.body == http.Body.Text(r#"{"title":"Unauthorized","status":401,"detail":"A valid X-API-Key header is required."}"#)
+            }
+        }
+    }
+}
+
+test "requests with the API key reach the routes" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.ProblemsBehindApiKey(std.Redacted.new("secret")) } {
+        sql.RecorderCtrl.push_rows(sql.Rows { columns: ["id", "name", "max_level", "created_at", "updated_at"], items: [] })
+        assert http.call(.Get, "/soul-stones", "x-api-key: secret\r\n").status == 200
+        assert http.call(.Get, "/nope", "X-API-Key: secret\r\n").status == 404
+    }
+}

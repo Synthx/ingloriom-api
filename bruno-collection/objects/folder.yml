@@ -1,0 +1,11 @@
+info:
+  name: objects
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: Objects. The migrations create this catalogue empty.
+  type: text/markdown

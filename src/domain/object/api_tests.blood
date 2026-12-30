@@ -1,0 +1,22 @@
+namespace ingloriom
+
+fn push_potion() needs { sql.RecorderCtrl } fails { sql.Error, std.Malformed } {
+    let at = common.audit_date()?
+    sql.RecorderCtrl.push_rows(sql.Rows {
+        columns: ["id", "name", "level", "icon_id", "type_id", "created_at", "updated_at"],
+        items: [sql.Record { vals: [sql.int(12734), sql.text("Potion d'altération"), sql.int(145), sql.int(12725), sql.int(179), sql.ToVal.to_val(at)?, sql.ToVal.to_val(at)?] }],
+    })
+}
+
+test "GET /objects lists objects and GET /objects/{id} returns one" {
+    provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
+        push_potion()?
+        let listed = http.call(.Get, "/objects")
+        assert listed.status == 200
+        assert listed.body == http.Body.Text(r#"[{"id":12734,"name":"Potion d'altération","level":145,"iconId":12725,"typeId":179}]"#)
+        push_potion()?
+        let found = http.call(.Get, "/objects/12734")
+        assert found.status == 200
+        assert found.body == http.Body.Text(r#"{"id":12734,"name":"Potion d'altération","level":145,"iconId":12725,"typeId":179}"#)
+    }
+}

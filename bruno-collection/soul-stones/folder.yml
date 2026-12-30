@@ -1,0 +1,11 @@
+info:
+  name: soul-stones
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+
+docs:
+  content: Soul stones, seeded by the migrations.
+  type: text/markdown

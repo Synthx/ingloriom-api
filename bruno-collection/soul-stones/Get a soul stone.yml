@@ -1,0 +1,34 @@
+info:
+  name: Get a soul stone
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/soul-stones/:id"
+  params:
+    - name: id
+      value: "large"
+      type: path
+      description: One of small, medium, large or huge
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.id
+      operator: eq
+      value: "large"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  One soul stone.
+
+  Unknown ids answer `404`. Database failures answer `503` when temporary, `500` otherwise, as RFC 7807 problem details.

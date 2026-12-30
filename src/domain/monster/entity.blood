@@ -1,0 +1,78 @@
+namespace ingloriom
+
+impl sql.ToVal for MonsterType {
+    fn to_val(type: MonsterType) -> sql.Val fails { sql.Error } {
+        match type {
+            .Archmonster => sql.text("archmonster"),
+            .Boss => sql.text("boss"),
+        }
+    }
+}
+
+impl sql.FromVal for MonsterType {
+    fn from_val(v: sql.Val) -> MonsterType fails { sql.Error } {
+        match v {
+            .Text("archmonster") => .Archmonster,
+            .Text("boss") => .Boss,
+            _ => fail sql.Error.Decode,
+        }
+    }
+}
+
+impl sql.ToVal for ZoneIds {
+    fn to_val(zones: ZoneIds) -> sql.Val fails { sql.Error } {
+        sql.text(pg.TextArray.new(zones.ids.clone()).to_text())
+    }
+}
+
+impl sql.FromVal for ZoneIds {
+    fn from_val(v: sql.Val) -> ZoneIds fails { sql.Error } {
+        match v {
+            .Text(text) => try {
+                let pg.TextArray { items } = pg.TextArray.parse(text)?
+                ZoneIds { ids: move items }
+            } catch { _ => fail sql.Error.Decode },
+            _ => fail sql.Error.Decode,
+        }
+    }
+}
+
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "monsters")
+pub struct MonsterEntity {
+    pub id: str,
+    pub type: MonsterType,
+    pub name: str,
+    pub step: u64,
+    pub min_level: u64,
+    pub max_level: Option<u64>,
+    @sql.Table(sql_type: "TEXT ARRAY")
+    pub zone_ids: ZoneIds,
+    @sql.Table(sql_type: "TIMESTAMPTZ")
+    pub captured_at: Option<common.Timestamp>,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub created_at: common.Timestamp,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub updated_at: common.Timestamp,
+}
+
+impl common.Auditable for MonsterEntity {
+    fn created_at(x: MonsterEntity) -> common.Timestamp { x.created_at }
+    fn updated_at(x: MonsterEntity) -> common.Timestamp { x.updated_at }
+}
+
+@derive(sql.Table, Eq, Show)
+@sql.Table(name: "zones")
+pub struct ZoneEntity {
+    pub id: str,
+    pub name: str,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub created_at: common.Timestamp,
+    @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
+    pub updated_at: common.Timestamp,
+}
+
+impl common.Auditable for ZoneEntity {
+    fn created_at(x: ZoneEntity) -> common.Timestamp { x.created_at }
+    fn updated_at(x: ZoneEntity) -> common.Timestamp { x.updated_at }
+}

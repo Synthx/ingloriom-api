@@ -1,0 +1,24 @@
+opencollection: 1.0.0
+
+info:
+  name: Ingloriom
+  version: "1"
+
+request:
+  auth:
+    type: apikey
+    key: X-API-Key
+    value: "{{apiKey}}"
+    placement: header
+
+docs:
+  content: HTTP API to track captured monsters for the Dofus Ocre quest.
+  type: text/markdown
+
+bundled: false
+
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

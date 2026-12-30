@@ -1,0 +1,18 @@
+namespace ingloriom
+
+@derive(std.Json, http.ParamValue, Copy, Eq, Show)
+@std.Json(rename_all: "lowercase")
+pub enum SoulStoneSize { Small, Medium, Large, Huge }
+
+@derive(std.Json, Eq, Show)
+@std.Json(rename_all: "camelCase")
+pub struct SoulStone {
+    pub id: SoulStoneSize,
+    pub name: str,
+    pub max_level: u64,
+}
+
+pub fn SoulStone.from_entity(move entity: SoulStoneEntity) -> SoulStone {
+    let SoulStoneEntity { id, name, max_level, .. } = move entity
+    SoulStone { id, name, max_level }
+}

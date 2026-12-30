@@ -1,0 +1,8 @@
+namespace ingloriom
+
+test "every soul stone size round-trips through SQL" {
+    for name in ["small", "medium", "large", "huge"] {
+        let size: SoulStoneSize = sql.FromVal.from_val(sql.text(name))?
+        assert sql.ToVal.to_val(size)? == sql.text(name)
+    }
+}

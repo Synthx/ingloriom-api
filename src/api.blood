@@ -1,0 +1,50 @@
+namespace ingloriom
+
+@derive(http.Api)
+service Api {
+    @http.mount(path: "/soul-stones")
+    fn soul_stones(mut r: http.At<SoulStones.Http.Routes>) -> http.Response
+
+    @http.mount(path: "/objects")
+    fn objects(mut r: http.At<Objects.Http.Routes>) -> http.Response
+
+    @http.mount(path: "/object-types")
+    fn object_types(mut r: http.At<ObjectTypes.Http.Routes>) -> http.Response
+
+    @http.mount(path: "/monsters")
+    fn monsters(mut r: http.At<Monsters.Http.Routes>) -> http.Response
+
+    @http.mount(path: "/players")
+    fn players(mut r: http.At<Players.Http.Routes>) -> http.Response
+}
+
+layer Api.Live: Api needs { SoulStones, Objects, ObjectTypes, Monsters, Players } {
+    fn soul_stones(mut r: http.At<SoulStones.Http.Routes>) -> http.Response {
+        SoulStones.Http.handle(mut r)
+    }
+
+    fn objects(mut r: http.At<Objects.Http.Routes>) -> http.Response {
+        Objects.Http.handle(mut r)
+    }
+
+    fn object_types(mut r: http.At<ObjectTypes.Http.Routes>) -> http.Response {
+        ObjectTypes.Http.handle(mut r)
+    }
+
+    fn monsters(mut r: http.At<Monsters.Http.Routes>) -> http.Response {
+        Monsters.Http.handle(mut r)
+    }
+
+    fn players(mut r: http.At<Players.Http.Routes>) -> http.Response {
+        Players.Http.handle(mut r)
+    }
+}
+
+layer ApiStack = {
+    SoulStoneRepository.Live, SoulStones.Live,
+    ObjectRepository.Live, Objects.Live,
+    ObjectTypeRepository.Live, ObjectTypes.Live,
+    MonsterRepository.Live, Monsters.Live,
+    PlayerRepository.Live, Players.Live,
+    Api.Live, Api.Http.App,
+}

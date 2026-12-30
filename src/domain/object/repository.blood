@@ -1,0 +1,41 @@
+namespace ingloriom
+
+pub service ObjectRepository {
+    fn list() -> Vec<ObjectEntity> fails { common.RestError }
+
+    fn find(id: u64) -> Option<ObjectEntity> fails { common.RestError }
+}
+
+layer ObjectRepository.Live: ObjectRepository needs { sql.Db, std.Log } {
+    fn list() -> Vec<ObjectEntity> fails { common.RestError } {
+        try {
+            sql"SELECT ${ObjectEntity.cols()} FROM ${ObjectEntity.table()}".query_as<ObjectEntity>()?
+        } catch { e => common.log_and_fail_database(e)? }
+    }
+
+    fn find(id: u64) -> Option<ObjectEntity> fails { common.RestError } {
+        try {
+            ObjectEntity.find(id)?
+        } catch { e => common.log_and_fail_database(e)? }
+    }
+}
+
+pub service ObjectTypeRepository {
+    fn list() -> Vec<ObjectTypeEntity> fails { common.RestError }
+
+    fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.RestError }
+}
+
+layer ObjectTypeRepository.Live: ObjectTypeRepository needs { sql.Db, std.Log } {
+    fn list() -> Vec<ObjectTypeEntity> fails { common.RestError } {
+        try {
+            sql"SELECT ${ObjectTypeEntity.cols()} FROM ${ObjectTypeEntity.table()}".query_as<ObjectTypeEntity>()?
+        } catch { e => common.log_and_fail_database(e)? }
+    }
+
+    fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.RestError } {
+        try {
+            ObjectTypeEntity.find(id)?
+        } catch { e => common.log_and_fail_database(e)? }
+    }
+}

@@ -1,0 +1,11 @@
+namespace ingloriom.migrate
+
+@derive(config.Config)
+pub struct MigrateSettings {
+    @config.Config(key: "DATABASE_URL")
+    database_url: std.Redacted<str>,
+}
+
+pub fn load_migrate_settings() -> MigrateSettings needs { std.sys.Env, std.sys.Fs } fails { config.Error } {
+    ingloriom.common.load_env_over_dotenv(["DATABASE_URL"])?.decode<MigrateSettings>()?
+}

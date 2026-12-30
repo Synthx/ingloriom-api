@@ -1,0 +1,15 @@
+namespace ingloriom
+
+@derive(config.Config)
+pub struct Settings {
+    @config.Config(key: "PORT")
+    port: u16 = 8080,
+    @config.Config(key: "DATABASE_URL")
+    database_url: std.Redacted<str>,
+    @config.Config(key: "API_KEY")
+    api_key: std.Redacted<str>,
+}
+
+pub fn load_settings() -> Settings needs { std.sys.Env, std.sys.Fs } fails { config.Error } {
+    common.load_env_over_dotenv(["PORT", "DATABASE_URL", "API_KEY"])?.decode<Settings>()?
+}

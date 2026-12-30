@@ -1,0 +1,25 @@
+info:
+  name: Get a monster
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/monsters/:id"
+  params:
+    - name: id
+      value: "monster-id"
+      type: path
+      description: Text monster id
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  One monster.
+
+  Unknown ids answer `404`: the migrations create this catalogue empty. Database failures answer `503` when temporary, `500` otherwise, as RFC 7807 problem details.

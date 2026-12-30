@@ -1,0 +1,4 @@
+namespace ingloriom.common
+
+@derive(Copy, Eq, Show)
+pub enum ErrorKind { Database }
