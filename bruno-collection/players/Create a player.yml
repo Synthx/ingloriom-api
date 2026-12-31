@@ -36,4 +36,4 @@ settings:
 docs: |-
   Creates a player, identified by its `name`.
 
-  A name already in use, ignoring case, answers `409`, a malformed body or an empty name `422`. Database failures answer `503` when temporary, `500` otherwise, as RFC 7807 problem details.
+  A name already in use, ignoring case, answers `409`, a malformed body, a blank name, a name of 255 characters or more, or a `breedId` outside 1 to 20 `422`. The name is trimmed first. Database failures answer `500`, as RFC 7807 problem details.
