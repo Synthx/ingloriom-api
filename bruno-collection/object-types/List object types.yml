@@ -23,6 +23,6 @@ settings:
   maxRedirects: 5
 
 docs: |-
-  All object types.
+  All object types, by ascending id.
 
   Database failures answer `500`, as RFC 7807 problem details.
