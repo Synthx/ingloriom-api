@@ -14,8 +14,20 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict, config.Error, pg.Erro
             sql.pg.Open(pool),
             ApiStack, common.App.ProblemsBehindApiKey(move settings.api_key),
         } {
-            std.Log.info("Listening on http://localhost:${settings.port}/soul-stones")
-            http.serve(settings.port)?
+            serve_until_signal(settings.port)?
         }
     }
+}
+
+fn serve_until_signal(port: u16) needs {
+    http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals, std.Log
+} fails { std.sys.IoError, http.RouteConflict } {
+    let signals = std.sys.Signals.open([.Term, .Int])?
+    defer { std.sys.Signals.close(move signals) ?? () }
+    let listener = http.listen_on(std.sys.Ipv4Addr.LOCALHOST.bits(), port)?
+    defer std.sys.Net.close_quiet(move listener)
+
+    std.Log.info("Listening on http://localhost:${port}")
+    http.serve_on_signals(listener, signals, http.ServeOptions { drain_ms: 5000 }) { _ => .Continue }?
+    std.Log.info("Server stopped")
 }
