@@ -8,25 +8,25 @@ test "POST /players creates a player" {
     provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
         let at = sql.ToVal.to_val(common.audit_date()?)?
         sql.RecorderCtrl.push_rows(sql.Rows {
-            columns: ["id", "email", "created_at", "updated_at"],
-            items: [sql.Record { vals: [sql.text("p1"), sql.text("ada@example.com"), at.clone(), at.clone()] }],
+            columns: ["name", "breed_id", "created_at", "updated_at"],
+            items: [sql.Record { vals: [sql.text("Ada"), sql.int(8), at.clone(), at.clone()] }],
         })
-        let res = post_player(r#"{"email":"ada@example.com"}"#)
+        let res = post_player(r#"{"name":"Ada","breedId":8}"#)
         assert res.status == 201
-        assert res.body == http.Body.Text(r#"{"id":"p1","email":"ada@example.com"}"#)
+        assert res.body == http.Body.Text(r#"{"name":"Ada","breedId":8}"#)
     }
 }
 
-test "an email already in use gets a 409" {
+test "a name already in use gets a 409" {
     provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
         sql.RecorderCtrl.push_rows_err(.UniqueViolation)
-        assert post_player(r#"{"email":"ada@example.com"}"#).status == 409
+        assert post_player(r#"{"name":"Ada","breedId":8}"#).status == 409
     }
 }
 
-test "an empty email gets a 422 and never reaches the database" {
+test "an empty name gets a 422 and never reaches the database" {
     provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
-        assert post_player(r#"{"email":""}"#).status == 422
+        assert post_player(r#"{"name":"","breedId":8}"#).status == 422
         assert sql.RecorderCtrl.call_count() == 0
     }
 }
