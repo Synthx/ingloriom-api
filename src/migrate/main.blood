@@ -9,13 +9,16 @@ pub enum MigrateError {
 
 /// Takes no lock: `sql.migrate` assumes a single migrator at a time.
 pub fn main() fails { MigrateError } {
-    provide { std.sys.Host, crypto.Unaudited, tls.Unaudited } {
+    provide {
+        std.sys.Host, crypto.Unaudited, tls.Unaudited,
+        std.Log.Null, log.Stderr(log.Stderr.Config { format: .Auto }),
+    } {
         let settings = try { load_migrate_settings()? } catch { e => {
-            std.sys.Stdio.eprintln("Invalid settings: ${e}")
+            std.Log.error("Invalid settings: ${e}")
             fail MigrateError.InvalidSettings(e)
         } }
         let pool = try { ingloriom.common.load_pool_config(settings.database_url)? } catch { _ => fail MigrateError.InvalidDatabaseUrl }
-        std.sys.Stdio.eprintln("Migrating ${pool.pg.database} on ${pool.pg.host}:${pool.pg.port}")
+        std.Log.info("Migrating ${pool.pg.database} on ${pool.pg.host}:${pool.pg.port}")
 
         try {
             provide { sql.pg.Open(pool) } { apply_migrations()? }
@@ -23,16 +26,16 @@ pub fn main() fails { MigrateError } {
     }
 }
 
-fn apply_migrations() needs { sql.Db, sql.pg.Pg, std.sys.Clock, std.sys.Stdio } fails { sql.Error } {
+fn apply_migrations() needs { sql.Db, sql.pg.Pg, std.sys.Clock, std.Log } fails { sql.Error } {
     let timer = std.time.Timer.start()
     let applied = try { sql.migrate(migrations())? } catch { e => {
-        std.sys.Stdio.eprintln("Migration failed after ${timer.elapsed_ms()} ms: ${e}")
+        std.Log.error("Migration failed after ${timer.elapsed_ms()} ms: ${e}")
         if sql.pg.Pg.last_server_error() is .Some(server) {
-            std.sys.Stdio.eprintln("${server.severity} ${server.code}: ${server.message}")
-            if server.detail != "" { std.sys.Stdio.eprintln("Detail: ${server.detail}") }
-            if server.hint != "" { std.sys.Stdio.eprintln("Hint: ${server.hint}") }
+            std.Log.error("${server.severity} ${server.code}: ${server.message}")
+            if server.detail != "" { std.Log.error("Detail: ${server.detail}") }
+            if server.hint != "" { std.Log.error("Hint: ${server.hint}") }
         }
         fail e
     } }
-    std.sys.Stdio.eprintln("Applied ${applied} migration(s) in ${timer.elapsed_ms()} ms")
+    std.Log.info("Applied ${applied} migration(s) in ${timer.elapsed_ms()} ms")
 }

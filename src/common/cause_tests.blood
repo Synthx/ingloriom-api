@@ -22,3 +22,17 @@ test "a technical cause shows its origin in the log message only" {
     assert Cause.log_message(cause) == "database.down: connection refused"
     assert Cause.client_message(cause) == "database.down"
 }
+
+test "database errors get the code of their kind" {
+    provide { std.Log.Null } {
+        let cases: Vec<(sql.Error, str)> = [
+            (.Connection, "database.unavailable"),
+            (.Syntax { at: 7 }, "database.query.syntax"),
+            (.Decode, "database.broken"),
+        ]
+        for (error, code) in cases {
+            let result = try log_and_fail_database<()>("soul_stones.list", error)
+            assert result.err() == .Some(.Technical { code: code.clone(), origin: "${error}" })
+        }
+    }
+}

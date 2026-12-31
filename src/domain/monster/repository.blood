@@ -10,12 +10,12 @@ layer MonsterRepository.Live: MonsterRepository needs { sql.Db, std.Log } {
     fn list() -> Vec<MonsterEntity> fails { common.Cause } {
         try {
             sql"SELECT ${MonsterEntity.cols()} FROM ${MonsterEntity.table()} ORDER BY ${MonsterEntity.c().step} ASC, ${MonsterEntity.c().name} ASC".query_as<MonsterEntity>()?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("monsters.list", e)? }
     }
 
     fn find(id: str) -> Option<MonsterEntity> fails { common.Cause } {
         try {
             MonsterEntity.find(id)?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("monsters.find", e)? }
     }
 }
