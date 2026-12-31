@@ -9,7 +9,7 @@ HTTP API to track captured monsters for the Dofus Ocre quest, written in Blood.
 - Modelled, not exposed yet: monster zones (`ZoneEntity`).
 - Planned: capture tracking and wanted criminals.
 
-The API reads its catalogues from PostgreSQL and stores its players there. Migrations create and seed `soul_stones`, and create `objects`, `object_types`, `zones`, `monsters` and `players` empty.
+The API reads its catalogues from PostgreSQL and stores its players there. Migrations create and seed `soul_stones`, and create `objects`, `object_types`, `zones`, `monsters` and `players` empty. A player's `name` is its primary key, compared ignoring case.
 
 ## Run
 
@@ -50,7 +50,7 @@ Every request needs the `API_KEY` value in an `X-API-Key` header. Without it, an
 | `GET` | `/monsters` | All monsters, by ascending step, then name |
 | `GET` | `/monsters/{id}` | One monster; `id` is text |
 | `GET` | `/players` | All players, by ascending creation date |
-| `POST` | `/players` | `201` and the new player; the JSON body has `email` |
+| `POST` | `/players` | `201` and the new player; the JSON body has `name` and `breedId` |
 
 ```bash
 curl -H "X-API-Key: $API_KEY" http://localhost:8080/soul-stones/large
@@ -63,7 +63,7 @@ curl -H "X-API-Key: $API_KEY" http://localhost:8080/soul-stones/large
 `bruno-collection/` holds these requests as an [OpenCollection](https://www.opencollection.com): open the folder in [Bruno](https://www.usebruno.com), select the `Local` environment and set its `apiKey` secret.
 
 Missing or wrong API keys, unknown paths, unknown ids and unsupported methods answer with RFC 7807 problem details.
-`POST /players` answers `409` when the email is already in use, ignoring case, and `422` for a malformed body or an empty email.
+`POST /players` answers `409` when the name is already in use, ignoring case, and `422` for a malformed body or an empty name.
 Database failures answer `503` when temporary (connection, timeout, busy), `500` otherwise.
 
 ## Database
