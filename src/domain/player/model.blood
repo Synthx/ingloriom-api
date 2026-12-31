@@ -1,18 +1,27 @@
 namespace ingloriom
 
 @derive(std.Json, Show)
+@std.Json(rename_all: "camelCase")
 pub struct CreatePlayerRequest {
-    pub email: str,
+    pub name: str,
+    pub breed_id: u64,
+}
+
+@derive(std.Json, Eq, Show)
+@std.Json(rename_all: "camelCase")
+pub struct Breed {
+    pub id: u64,
+    pub name: str,
 }
 
 @derive(std.Json, Eq, Show)
 @std.Json(rename_all: "camelCase")
 pub struct Player {
-    pub id: str,
-    pub email: str,
+    pub name: str,
+    pub breed_id: u64,
 }
 
 pub fn Player.from_entity(move entity: PlayerEntity) -> Player {
-    let PlayerEntity { id, email, .. } = move entity
-    Player { id, email }
+    let PlayerEntity { name, breed_id, .. } = move entity
+    Player { name, breed_id }
 }

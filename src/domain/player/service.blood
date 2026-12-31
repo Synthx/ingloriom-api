@@ -7,9 +7,9 @@ layer Players.Live: Players needs { PlayerRepository } {
     }
 
     fn create(new_player: CreatePlayerRequest) -> http.With<Player> fails { common.RestError } {
-        if new_player.email == "" { fail .Invalid { client_detail: "an email is required" } }
+        if new_player.name == "" { fail .Invalid { client_detail: "a name is required" } }
 
-        let player = PlayerRepository.create(new_player.email)?
+        let player = PlayerRepository.create(new_player.name, new_player.breed_id)?
         http.With.created(Player.from_entity(move player))
     }
 }
