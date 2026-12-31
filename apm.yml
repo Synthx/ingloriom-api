@@ -16,4 +16,7 @@ dependencies:
         - to-spec
         - retro
         - writing-for-agents
+    - git: anomalyco/blood#v0.0.27
+      skills:
+        - blood
     - path: ./skills

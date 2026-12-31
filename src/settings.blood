@@ -1,7 +1,27 @@
 namespace ingloriom
 
+/// IPv4 address the server listens on, a newtype so that this package can implement its decoding.
+@derive(Copy, Eq, Show)
+pub struct Host {
+    pub ip: std.sys.Ipv4Addr,
+}
+
+impl config.Value for Host {
+    fn from_config(raw: str, key: str, origin: config.Origin) -> Host fails { config.Error } {
+        try {
+            Host { ip: std.sys.Ipv4Addr.parse(raw)? }
+        } catch { _ => {
+            let invalid = config.Error.new()
+            invalid.push(config.Issue.invalid_value(key, "IPv4 address", raw, .Some(origin.clone()), true))
+            fail invalid
+        } }
+    }
+}
+
 @derive(config.Config)
 pub struct Settings {
+    @config.Config(key: "HOST")
+    host: Host = Host { ip: std.sys.Ipv4Addr.LOCALHOST },
     @config.Config(key: "PORT")
     port: u16 = 8080,
     @config.Config(key: "DATABASE_URL")
@@ -11,5 +31,5 @@ pub struct Settings {
 }
 
 pub fn load_settings() -> Settings needs { std.sys.Env, std.sys.Fs } fails { config.Error } {
-    common.load_env_over_dotenv(["PORT", "DATABASE_URL", "API_KEY"])?.decode<Settings>()?
+    common.load_env_over_dotenv(["HOST", "PORT", "DATABASE_URL", "API_KEY"])?.decode<Settings>()?
 }

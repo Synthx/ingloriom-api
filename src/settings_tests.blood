@@ -1,0 +1,18 @@
+namespace ingloriom
+
+fn decoded_host(line: str) -> Host fails { config.Error } {
+    let text = "${line}\nDATABASE_URL=postgres://localhost/ingloriom\nAPI_KEY=secret\n"
+    config.parse_dotenv_config(text, ".env")?.decode<Settings>()?.host
+}
+
+test "the server listens on loopback unless HOST says otherwise" {
+    assert decoded_host("")?.ip == std.sys.Ipv4Addr.LOCALHOST
+    assert decoded_host("HOST=0.0.0.0")?.ip == std.sys.Ipv4Addr.UNSPECIFIED
+}
+
+test "a HOST that is not an IPv4 address is refused" {
+    for host in ["localhost", "::1", "127.0.0", ""] {
+        let result = try decoded_host("HOST=${host}")
+        assert result.is_err()
+    }
+}

@@ -17,7 +17,9 @@ The API reads its catalogues from PostgreSQL and stores its players there. Migra
 blood run
 ```
 
-The server listens on <http://localhost:8080>. It needs a migrated PostgreSQL database, see [Database](#database).
+The server listens on <http://localhost:8080> by default. It needs a migrated PostgreSQL database, see [Database](#database).
+
+On `SIGTERM` or `SIGINT` (Ctrl+C), it stops accepting requests and gives those in progress up to 5 seconds to finish.
 
 ## Settings
 
@@ -29,9 +31,12 @@ cp .env.example .env
 
 | Variable | Used by | Default |
 | --- | --- | --- |
+| `HOST` | Server | `127.0.0.1` |
 | `PORT` | Server | `8080` |
 | `DATABASE_URL` | Server, migrations | None, required |
 | `API_KEY` | Server | None, required |
+
+`HOST` is the IPv4 address to listen on. The default only accepts local connections; use `0.0.0.0` in a container or behind a reverse proxy. The server speaks plain HTTP, so put a proxy that handles HTTPS in front of it before exposing it: the API key travels in a header.
 
 Use a long random `API_KEY`, for example from `openssl rand -hex 32`.
 
@@ -43,9 +48,9 @@ Every request needs the `API_KEY` value in an `X-API-Key` header. Without it, an
 | --- | --- | --- |
 | `GET` | `/soul-stones` | All soul stones, by ascending max level |
 | `GET` | `/soul-stones/{id}` | One soul stone; `id` is `small`, `medium`, `large` or `huge` |
-| `GET` | `/objects` | All objects |
+| `GET` | `/objects` | All objects, by ascending id |
 | `GET` | `/objects/{id}` | One object; `id` is a number |
-| `GET` | `/object-types` | All object types |
+| `GET` | `/object-types` | All object types, by ascending id |
 | `GET` | `/object-types/{id}` | One object type; `id` is a number |
 | `GET` | `/monsters` | All monsters, by ascending step, then name |
 | `GET` | `/monsters/{id}` | One monster; `id` is text |
@@ -83,6 +88,7 @@ Compose creates a database named `ingloriom`. To use another name, set `POSTGRES
 
 ```bash
 blood check
+blood lint
 blood test
 ```
 

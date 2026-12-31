@@ -17,4 +17,5 @@ jobs:
       - uses: anomalyco/blood/.github/actions/setup-blood@v0.0.27
       - run: blood pkg fetch
       - run: blood check
+      - run: blood lint
       - run: blood test

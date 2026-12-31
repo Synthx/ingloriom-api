@@ -9,7 +9,7 @@ pub service ObjectRepository {
 layer ObjectRepository.Live: ObjectRepository needs { sql.Db, std.Log } {
     fn list() -> Vec<ObjectEntity> fails { common.Cause } {
         try {
-            sql"SELECT ${ObjectEntity.cols()} FROM ${ObjectEntity.table()}".query_as<ObjectEntity>()?
+            sql"SELECT ${ObjectEntity.cols()} FROM ${ObjectEntity.table()} ORDER BY ${ObjectEntity.c().id} ASC".query_as<ObjectEntity>()?
         } catch { e => common.log_and_fail_database("objects.list", e)? }
     }
 
@@ -29,7 +29,7 @@ pub service ObjectTypeRepository {
 layer ObjectTypeRepository.Live: ObjectTypeRepository needs { sql.Db, std.Log } {
     fn list() -> Vec<ObjectTypeEntity> fails { common.Cause } {
         try {
-            sql"SELECT ${ObjectTypeEntity.cols()} FROM ${ObjectTypeEntity.table()}".query_as<ObjectTypeEntity>()?
+            sql"SELECT ${ObjectTypeEntity.cols()} FROM ${ObjectTypeEntity.table()} ORDER BY ${ObjectTypeEntity.c().id} ASC".query_as<ObjectTypeEntity>()?
         } catch { e => common.log_and_fail_database("object_types.list", e)? }
     }
 
