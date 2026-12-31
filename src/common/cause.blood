@@ -1,5 +1,8 @@
 namespace ingloriom.common
 
+pub const DATABASE_UNAVAILABLE: str = "database.unavailable"
+pub const DATABASE_BROKEN: str = "database.broken"
+
 @derive(Copy, Eq, Show)
 pub enum InvalidInputConstraint { Required, TooLong, OutOfRange }
 
@@ -39,4 +42,13 @@ pub fn Cause.client_message(c: Cause) -> str {
         .Composite { causes } => std.text.join([Cause.client_message(cause) for cause in causes], ", "),
         _ => Cause.log_message(c),
     }
+}
+
+pub fn log_and_fail_database<T>(e: sql.Error) -> T needs { std.Log } fails { Cause } {
+    std.Log.error("Database query failed: ${e}")
+    let code = match e {
+        .Connection | .Busy | .Timeout => DATABASE_UNAVAILABLE,
+        _ => DATABASE_BROKEN,
+    }
+    fail .Technical { code: code.clone(), origin: "${e}" }
 }

@@ -1,23 +1,23 @@
 namespace ingloriom
 
 pub service PlayerRepository {
-    fn list() -> Vec<PlayerEntity> fails { common.RestError }
+    fn list() -> Vec<PlayerEntity> fails { common.Cause }
 
-    fn create(name: str, breed_id: u64) -> PlayerEntity fails { common.RestError }
+    fn create(name: str, breed_id: u64) -> PlayerEntity fails { common.Cause }
 }
 
 layer PlayerRepository.Live: PlayerRepository needs { sql.Db, std.Log } {
-    fn list() -> Vec<PlayerEntity> fails { common.RestError } {
+    fn list() -> Vec<PlayerEntity> fails { common.Cause } {
         try {
             sql"SELECT ${PlayerEntity.cols()} FROM ${PlayerEntity.table()} ORDER BY ${PlayerEntity.c().created_at} ASC, ${PlayerEntity.c().name} ASC".query_as<PlayerEntity>()?
         } catch { e => common.log_and_fail_database(e)? }
     }
 
-    fn create(name: str, breed_id: u64) -> PlayerEntity fails { common.RestError } {
+    fn create(name: str, breed_id: u64) -> PlayerEntity fails { common.Cause } {
         try {
             sql"INSERT INTO ${PlayerEntity.table()} (name, breed_id) VALUES (${name}, ${breed_id}) RETURNING ${PlayerEntity.cols()}".returning_one<PlayerEntity>()?
         } catch {
-            sql.Error.UniqueViolation => fail .Conflict { client_detail: "a player already uses this name" },
+            sql.Error.UniqueViolation => fail .Conflict { resource: "player", detail: "name.taken" },
             e => common.log_and_fail_database(e)?,
         }
     }

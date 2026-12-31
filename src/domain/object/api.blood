@@ -3,18 +3,18 @@ namespace ingloriom
 @derive(http.Api)
 service Objects {
     @http.get(path: "/")
-    fn list() -> Vec<Object> fails { common.RestError }
+    fn list() -> Vec<Object> fails { common.Cause }
 
     @http.get(path: "/{id}")
-    fn get(id: u64) -> Object fails { common.RestError }
+    fn get(id: u64) -> Object fails { common.Cause }
 }
 
 layer Objects.Live: Objects needs { ObjectService } {
-    fn list() -> Vec<Object> fails { common.RestError } {
+    fn list() -> Vec<Object> fails { common.Cause } {
         ObjectService.list()?
     }
 
-    fn get(id: u64) -> Object fails { common.RestError } {
+    fn get(id: u64) -> Object fails { common.Cause } {
         ObjectService.get(id)?
     }
 }
@@ -22,18 +22,18 @@ layer Objects.Live: Objects needs { ObjectService } {
 @derive(http.Api)
 service ObjectTypes {
     @http.get(path: "/")
-    fn list() -> Vec<ObjectType> fails { common.RestError }
+    fn list() -> Vec<ObjectType> fails { common.Cause }
 
     @http.get(path: "/{id}")
-    fn get(id: u64) -> ObjectType fails { common.RestError }
+    fn get(id: u64) -> ObjectType fails { common.Cause }
 }
 
 layer ObjectTypes.Live: ObjectTypes needs { ObjectTypeService } {
-    fn list() -> Vec<ObjectType> fails { common.RestError } {
+    fn list() -> Vec<ObjectType> fails { common.Cause } {
         ObjectTypeService.list()?
     }
 
-    fn get(id: u64) -> ObjectType fails { common.RestError } {
+    fn get(id: u64) -> ObjectType fails { common.Cause } {
         ObjectTypeService.get(id)?
     }
 }

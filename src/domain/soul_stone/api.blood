@@ -3,18 +3,18 @@ namespace ingloriom
 @derive(http.Api)
 service SoulStones {
     @http.get(path: "/")
-    fn list() -> Vec<SoulStone> fails { common.RestError }
+    fn list() -> Vec<SoulStone> fails { common.Cause }
 
     @http.get(path: "/{id}")
-    fn get(id: SoulStoneSize) -> SoulStone fails { common.RestError }
+    fn get(id: SoulStoneSize) -> SoulStone fails { common.Cause }
 }
 
 layer SoulStones.Live: SoulStones needs { SoulStoneService } {
-    fn list() -> Vec<SoulStone> fails { common.RestError } {
+    fn list() -> Vec<SoulStone> fails { common.Cause } {
         SoulStoneService.list()?
     }
 
-    fn get(id: SoulStoneSize) -> SoulStone fails { common.RestError } {
+    fn get(id: SoulStoneSize) -> SoulStone fails { common.Cause } {
         SoulStoneService.get(id)?
     }
 }

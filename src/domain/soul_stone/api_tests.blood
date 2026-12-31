@@ -29,10 +29,10 @@ test "soul stone missing from the database gets a 404" {
     }
 }
 
-test "database errors get a 503 when temporary, else a 500" {
+test "database errors get a 500, temporary or not" {
     provide { sql.Recorder(.Postgres), std.Log.Null, ApiStack, common.App.Problems } {
         sql.RecorderCtrl.push_rows_err(.Connection)
-        assert http.call(.Get, "/soul-stones").status == 503
+        assert http.call(.Get, "/soul-stones").status == 500
         sql.RecorderCtrl.push_rows_err(.Decode)
         assert http.call(.Get, "/soul-stones/large").status == 500
     }

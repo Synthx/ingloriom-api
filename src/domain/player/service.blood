@@ -1,22 +1,22 @@
 namespace ingloriom
 
 pub service PlayerService {
-    fn list() -> Result<Vec<Player>, common.RestError>
+    fn list() -> Result<Vec<Player>, common.Cause>
 
-    fn create(new_player: CreatePlayerRequest) -> Result<Player, common.RestError>
+    fn create(new_player: CreatePlayerRequest) -> Result<Player, common.Cause>
 }
 
 layer PlayerService.Live: PlayerService needs { PlayerRepository } {
-    fn list() -> Result<Vec<Player>, common.RestError> {
+    fn list() -> Result<Vec<Player>, common.Cause> {
         try {
             let players = PlayerRepository.list()?
             [Player.from_entity(move player) for player in move players]
         }
     }
 
-    fn create(new_player: CreatePlayerRequest) -> Result<Player, common.RestError> {
+    fn create(new_player: CreatePlayerRequest) -> Result<Player, common.Cause> {
         try {
-            if new_player.name == "" { fail common.RestError.Invalid { client_detail: "a name is required" } }
+            if new_player.name == "" { fail common.Cause.InvalidInput { field: "name", constraint: .Required } }
 
             let player = PlayerRepository.create(new_player.name, new_player.breed_id)?
             Player.from_entity(move player)
