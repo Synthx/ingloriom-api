@@ -1,8 +1,8 @@
 namespace ingloriom.common
 
-pub fn load_pool_config(url: std.Redacted<str>) -> sql.pg.PoolConfig needs { std.sys.Stdio } fails { pg.Error } {
+pub fn load_pool_config(url: std.Redacted<str>) -> sql.pg.PoolConfig needs { std.Log } fails { pg.Error } {
     let config = try { pg.Config.from_url(url.expose())? } catch { e => {
-        std.sys.Stdio.eprintln("DATABASE_URL is not a valid PostgreSQL URL")
+        std.Log.error("DATABASE_URL is not a valid PostgreSQL URL")
         fail e
     } }
     sql.pg.PoolConfig.from_pg(config)

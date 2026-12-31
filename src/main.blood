@@ -1,17 +1,20 @@
 namespace ingloriom
 
 pub fn main() fails { std.sys.IoError, http.RouteConflict, config.Error, pg.Error, sql.Error } {
-    provide { std.sys.Host, crypto.Unaudited, tls.Unaudited } {
+    provide {
+        std.sys.Host, crypto.Unaudited, tls.Unaudited,
+        std.Log.Null, log.Stderr(log.Stderr.Config { format: .Auto }),
+    } {
         let settings = try { load_settings()? } catch { e => {
-            std.sys.Stdio.eprintln("Invalid settings: ${e}")
+            std.Log.error("Invalid settings: ${e}")
             fail e
         } }
         let pool = common.load_pool_config(settings.database_url)?
         provide {
-            sql.pg.Open(pool), std.Log.Null,
+            sql.pg.Open(pool),
             ApiStack, common.App.ProblemsBehindApiKey(move settings.api_key),
         } {
-            std.sys.Stdio.eprintln("http://localhost:${settings.port}/soul-stones")
+            std.Log.info("Listening on http://localhost:${settings.port}/soul-stones")
             http.serve(settings.port)?
         }
     }
