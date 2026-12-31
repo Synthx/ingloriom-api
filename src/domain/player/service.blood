@@ -16,9 +16,8 @@ layer PlayerService.Live: PlayerService needs { PlayerRepository } {
 
     fn create(new_player: CreatePlayerRequest) -> Result<Player, common.Cause> {
         try {
-            if new_player.name == "" { fail common.Cause.InvalidInput { field: "name", constraint: .Required } }
-
-            let player = PlayerRepository.create(new_player.name, new_player.breed_id)?
+            let valid = new_player.trim_and_validate()?
+            let player = PlayerRepository.create(valid.name, valid.breed_id)?
             Player.from_entity(move player)
         }
     }

@@ -7,6 +7,21 @@ pub struct CreatePlayerRequest {
     pub breed_id: u64,
 }
 
+const MAX_PLAYER_NAME_CHARS: u64 = 254
+const MIN_BREED_ID: u64 = 1
+const MAX_BREED_ID: u64 = 20
+
+pub fn CreatePlayerRequest.trim_and_validate(request: CreatePlayerRequest) -> Result<CreatePlayerRequest, common.Cause> {
+    let name = common.ensure(request.name.trim(), "name", .Required) { name => common.is_not_empty(name) }
+        .and_then { move name => common.ensure(move name, "name", .TooLong) { name => common.has_at_most_chars(name, MAX_PLAYER_NAME_CHARS) } }
+    let breed_id = common.ensure(request.breed_id, "breed_id", .OutOfRange) { id => common.is_between_inclusive(id, MIN_BREED_ID, MAX_BREED_ID) }
+
+    common.all(move name, move breed_id).map { move valid =>
+        let (name, breed_id) = move valid
+        CreatePlayerRequest { name, breed_id }
+    }
+}
+
 @derive(std.Json, Eq, Show)
 @std.Json(rename_all: "camelCase")
 pub struct Breed {
