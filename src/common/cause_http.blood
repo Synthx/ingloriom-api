@@ -1,0 +1,20 @@
+namespace ingloriom.common
+
+impl http.Status for Cause {
+    fn status(c: Self) -> u16 {
+        match c {
+            .NotFound { .. } => 404,
+            .Conflict { .. } => 409,
+            .InvalidInput { .. } | .RuleViolation { .. } => 422,
+            .Technical { .. } => 500,
+            .Composite { causes } => if causes.any({ cause => cause is .Technical { .. } }) { 500 } else { 422 },
+        }
+    }
+}
+
+impl http.Problem for Cause {
+    fn into_problem(move value: Self) -> http.ProblemDetails {
+        let status = http.status_of(value)
+        http.ProblemDetails { detail: Cause.client_message(value), ..http.ProblemDetails.from_status(status) }
+    }
+}
