@@ -1,0 +1,24 @@
+namespace ingloriom.common
+
+test "causes build their message codes" {
+    let bare: Cause = .RuleViolation { rule: "stone.full", detail: .None }
+    assert Cause.log_message(bare) == "stone.full"
+    let detailed: Cause = .RuleViolation { rule: "stone.full", detail: .Some("capacity") }
+    assert Cause.log_message(detailed) == "stone.full.capacity"
+    let invalid: Cause = .InvalidInput { field: "name", constraint: .Required }
+    assert Cause.log_message(invalid) == "name.required"
+    let too_long: Cause = .InvalidInput { field: "name", constraint: .TooLong }
+    assert Cause.log_message(too_long) == "name.too.long"
+    let out_of_range: Cause = .InvalidInput { field: "breed_id", constraint: .OutOfRange }
+    assert Cause.log_message(out_of_range) == "breed_id.out.of.range"
+    let missing: Cause = .NotFound { resource: "soul_stone", id: "42" }
+    assert Cause.log_message(missing) == "soul_stone.not.found"
+    let conflict: Cause = .Conflict { resource: "soul_stone", detail: "exists" }
+    assert Cause.log_message(conflict) == "soul_stone.exists"
+}
+
+test "a technical cause shows its origin in the log message only" {
+    let cause: Cause = .Technical { code: "database.down", origin: "connection refused" }
+    assert Cause.log_message(cause) == "database.down: connection refused"
+    assert Cause.client_message(cause) == "database.down"
+}

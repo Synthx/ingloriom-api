@@ -1,31 +1,51 @@
 namespace ingloriom
 
-layer Objects.Live: Objects needs { ObjectRepository } {
-    fn list() -> Vec<Object> fails { common.RestError } {
-        let objects = ObjectRepository.list()?
-        [Object.from_entity(move object) for object in move objects]
+pub service ObjectService {
+    fn list() -> Result<Vec<Object>, common.Cause>
+
+    fn get(id: u64) -> Result<Object, common.Cause>
+}
+
+layer ObjectService.Live: ObjectService needs { ObjectRepository } {
+    fn list() -> Result<Vec<Object>, common.Cause> {
+        try {
+            let objects = ObjectRepository.list()?
+            [Object.from_entity(move object) for object in move objects]
+        }
     }
 
-    fn get(id: u64) -> Object fails { common.RestError } {
-        let found = ObjectRepository.find(id)?
-        let .Some(object) = move found else {
-            fail .Missing { resource: "object", name: "${id}" }
+    fn get(id: u64) -> Result<Object, common.Cause> {
+        try {
+            let found = ObjectRepository.find(id)?
+            let .Some(object) = move found else {
+                fail common.Cause.NotFound { resource: "object", id: "${id}" }
+            }
+            Object.from_entity(move object)
         }
-        Object.from_entity(move object)
     }
 }
 
-layer ObjectTypes.Live: ObjectTypes needs { ObjectTypeRepository } {
-    fn list() -> Vec<ObjectType> fails { common.RestError } {
-        let object_types = ObjectTypeRepository.list()?
-        [ObjectType.from_entity(move object_type) for object_type in move object_types]
+pub service ObjectTypeService {
+    fn list() -> Result<Vec<ObjectType>, common.Cause>
+
+    fn get(id: u64) -> Result<ObjectType, common.Cause>
+}
+
+layer ObjectTypeService.Live: ObjectTypeService needs { ObjectTypeRepository } {
+    fn list() -> Result<Vec<ObjectType>, common.Cause> {
+        try {
+            let object_types = ObjectTypeRepository.list()?
+            [ObjectType.from_entity(move object_type) for object_type in move object_types]
+        }
     }
 
-    fn get(id: u64) -> ObjectType fails { common.RestError } {
-        let found = ObjectTypeRepository.find(id)?
-        let .Some(object_type) = move found else {
-            fail .Missing { resource: "object type", name: "${id}" }
+    fn get(id: u64) -> Result<ObjectType, common.Cause> {
+        try {
+            let found = ObjectTypeRepository.find(id)?
+            let .Some(object_type) = move found else {
+                fail common.Cause.NotFound { resource: "object_type", id: "${id}" }
+            }
+            ObjectType.from_entity(move object_type)
         }
-        ObjectType.from_entity(move object_type)
     }
 }

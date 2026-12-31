@@ -31,4 +31,4 @@ settings:
 docs: |-
   One soul stone.
 
-  Unknown ids answer `404`. Database failures answer `503` when temporary, `500` otherwise, as RFC 7807 problem details.
+  Unknown ids answer `404`. Database failures answer `500`, as RFC 7807 problem details.

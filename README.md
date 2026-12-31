@@ -63,8 +63,8 @@ curl -H "X-API-Key: $API_KEY" http://localhost:8080/soul-stones/large
 `bruno-collection/` holds these requests as an [OpenCollection](https://www.opencollection.com): open the folder in [Bruno](https://www.usebruno.com), select the `Local` environment and set its `apiKey` secret.
 
 Missing or wrong API keys, unknown paths, unknown ids and unsupported methods answer with RFC 7807 problem details.
-`POST /players` answers `409` when the name is already in use, ignoring case, and `422` for a malformed body or an empty name.
-Database failures answer `503` when temporary (connection, timeout, busy), `500` otherwise.
+`POST /players` answers `409` when the name is already in use, ignoring case, and `422` for a malformed body, a blank name, a name of 255 characters or more, or a `breedId` outside 1 to 20. The name is trimmed first.
+Database failures answer `500`.
 
 ## Database
 

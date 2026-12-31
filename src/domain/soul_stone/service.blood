@@ -1,16 +1,26 @@
 namespace ingloriom
 
-layer SoulStones.Live: SoulStones needs { SoulStoneRepository } {
-    fn list() -> Vec<SoulStone> fails { common.RestError } {
-        let stones = SoulStoneRepository.list()?
-        [SoulStone.from_entity(move stone) for stone in move stones]
+pub service SoulStoneService {
+    fn list() -> Result<Vec<SoulStone>, common.Cause>
+
+    fn get(id: SoulStoneSize) -> Result<SoulStone, common.Cause>
+}
+
+layer SoulStoneService.Live: SoulStoneService needs { SoulStoneRepository } {
+    fn list() -> Result<Vec<SoulStone>, common.Cause> {
+        try {
+            let stones = SoulStoneRepository.list()?
+            [SoulStone.from_entity(move stone) for stone in move stones]
+        }
     }
 
-    fn get(id: SoulStoneSize) -> SoulStone fails { common.RestError } {
-        let found = SoulStoneRepository.find(id)?
-        let .Some(stone) = move found else {
-            fail .Missing { resource: "soul stone", name: http.format_param(id) }
+    fn get(id: SoulStoneSize) -> Result<SoulStone, common.Cause> {
+        try {
+            let found = SoulStoneRepository.find(id)?
+            let .Some(stone) = move found else {
+                fail common.Cause.NotFound { resource: "soul_stone", id: http.format_param(id) }
+            }
+            SoulStone.from_entity(move stone)
         }
-        SoulStone.from_entity(move stone)
     }
 }

@@ -3,9 +3,19 @@ namespace ingloriom
 @derive(http.Api)
 service Players {
     @http.get(path: "/")
-    fn list() -> Vec<Player> fails { common.RestError }
+    fn list() -> Vec<Player> fails { common.Cause }
 
     @http.post(path: "/")
     @http.body(new_player)
-    fn create(new_player: CreatePlayerRequest) -> http.With<Player> fails { common.RestError }
+    fn create(new_player: CreatePlayerRequest) -> http.With<Player> fails { common.Cause }
+}
+
+layer Players.Live: Players needs { PlayerService } {
+    fn list() -> Vec<Player> fails { common.Cause } {
+        PlayerService.list()?
+    }
+
+    fn create(new_player: CreatePlayerRequest) -> http.With<Player> fails { common.Cause } {
+        http.With.created(PlayerService.create(new_player)?)
+    }
 }

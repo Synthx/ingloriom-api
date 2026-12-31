@@ -1,19 +1,19 @@
 namespace ingloriom
 
 pub service ObjectRepository {
-    fn list() -> Vec<ObjectEntity> fails { common.RestError }
+    fn list() -> Vec<ObjectEntity> fails { common.Cause }
 
-    fn find(id: u64) -> Option<ObjectEntity> fails { common.RestError }
+    fn find(id: u64) -> Option<ObjectEntity> fails { common.Cause }
 }
 
 layer ObjectRepository.Live: ObjectRepository needs { sql.Db, std.Log } {
-    fn list() -> Vec<ObjectEntity> fails { common.RestError } {
+    fn list() -> Vec<ObjectEntity> fails { common.Cause } {
         try {
             sql"SELECT ${ObjectEntity.cols()} FROM ${ObjectEntity.table()}".query_as<ObjectEntity>()?
         } catch { e => common.log_and_fail_database(e)? }
     }
 
-    fn find(id: u64) -> Option<ObjectEntity> fails { common.RestError } {
+    fn find(id: u64) -> Option<ObjectEntity> fails { common.Cause } {
         try {
             ObjectEntity.find(id)?
         } catch { e => common.log_and_fail_database(e)? }
@@ -21,19 +21,19 @@ layer ObjectRepository.Live: ObjectRepository needs { sql.Db, std.Log } {
 }
 
 pub service ObjectTypeRepository {
-    fn list() -> Vec<ObjectTypeEntity> fails { common.RestError }
+    fn list() -> Vec<ObjectTypeEntity> fails { common.Cause }
 
-    fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.RestError }
+    fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.Cause }
 }
 
 layer ObjectTypeRepository.Live: ObjectTypeRepository needs { sql.Db, std.Log } {
-    fn list() -> Vec<ObjectTypeEntity> fails { common.RestError } {
+    fn list() -> Vec<ObjectTypeEntity> fails { common.Cause } {
         try {
             sql"SELECT ${ObjectTypeEntity.cols()} FROM ${ObjectTypeEntity.table()}".query_as<ObjectTypeEntity>()?
         } catch { e => common.log_and_fail_database(e)? }
     }
 
-    fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.RestError } {
+    fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.Cause } {
         try {
             ObjectTypeEntity.find(id)?
         } catch { e => common.log_and_fail_database(e)? }

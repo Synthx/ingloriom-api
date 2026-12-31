@@ -1,0 +1,42 @@
+namespace ingloriom
+
+fn validated_name(name: str) -> Result<str, common.Cause> {
+    CreatePlayerRequest { name: name.clone(), breed_id: 8 }.trim_and_validate().map { move valid => valid.name.clone() }
+}
+
+fn accented_name(length: u64) -> str {
+    let name = ""
+    for _ in 0..length { name = "${name}é" }
+    name
+}
+
+test "a player name is trimmed" {
+    assert validated_name("  Ada Lovelace \n") == .Ok("Ada Lovelace")
+}
+
+test "a blank player name is refused" {
+    assert validated_name("   ") == .Err(.InvalidInput { field: "name", constraint: .Required })
+}
+
+test "a player name holds fewer than 255 characters, whatever their size in bytes, once trimmed" {
+    assert validated_name(" ${accented_name(254)} ") == .Ok(accented_name(254))
+    assert validated_name(accented_name(255)) == .Err(.InvalidInput { field: "name", constraint: .TooLong })
+}
+
+fn validated_breed_id(breed_id: u64) -> Result<u64, common.Cause> {
+    CreatePlayerRequest { name: "Ada", breed_id }.trim_and_validate().map { move valid => valid.breed_id }
+}
+
+test "a breed id goes from 1 to 20" {
+    let out_of_range: common.Cause = .InvalidInput { field: "breed_id", constraint: .OutOfRange }
+    assert validated_breed_id(0) == .Err(out_of_range.clone())
+    assert validated_breed_id(1) == .Ok(1)
+    assert validated_breed_id(20) == .Ok(20)
+    assert validated_breed_id(21) == .Err(out_of_range.clone())
+}
+
+test "a bad name and a bad breed id are reported together" {
+    let invalid = CreatePlayerRequest { name: " ", breed_id: 0 }.trim_and_validate()
+    let .Err(cause) = move invalid else { fail common.Cause.RuleViolation { rule: "accepted", detail: .None } }
+    assert common.Cause.client_message(cause) == "name.required, breed_id.out.of.range"
+}

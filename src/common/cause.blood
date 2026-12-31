@@ -1,0 +1,54 @@
+namespace ingloriom.common
+
+pub const DATABASE_UNAVAILABLE: str = "database.unavailable"
+pub const DATABASE_BROKEN: str = "database.broken"
+
+@derive(Copy, Eq, Show)
+pub enum InvalidInputConstraint { Required, TooLong, OutOfRange }
+
+pub fn InvalidInputConstraint.code(c: InvalidInputConstraint) -> str {
+    match c {
+        .Required => "required",
+        .TooLong => "too.long",
+        .OutOfRange => "out.of.range",
+    }
+}
+
+@derive(Eq, Show)
+pub enum Cause {
+    RuleViolation { rule: str, detail: Option<str> },
+    InvalidInput { field: str, constraint: InvalidInputConstraint },
+    NotFound { resource: str, id: str },
+    Conflict { resource: str, detail: str },
+    Technical { code: str, origin: str },
+    Composite { causes: Vec<Cause> },
+}
+
+pub fn Cause.log_message(c: Cause) -> str {
+    match c {
+        .RuleViolation { rule, detail: .Some(detail) } => "${rule}.${detail}",
+        .RuleViolation { rule, detail: .None } => rule.clone(),
+        .InvalidInput { field, constraint } => "${field}.${constraint.code()}",
+        .NotFound { resource, .. } => "${resource}.not.found",
+        .Conflict { resource, detail } => "${resource}.${detail}",
+        .Technical { code, origin } => "${code}: ${origin}",
+        .Composite { causes } => std.text.join([Cause.log_message(cause) for cause in causes], ", "),
+    }
+}
+
+pub fn Cause.client_message(c: Cause) -> str {
+    match c {
+        .Technical { code, .. } => code.clone(),
+        .Composite { causes } => std.text.join([Cause.client_message(cause) for cause in causes], ", "),
+        _ => Cause.log_message(c),
+    }
+}
+
+pub fn log_and_fail_database<T>(e: sql.Error) -> T needs { std.Log } fails { Cause } {
+    std.Log.error("Database query failed: ${e}")
+    let code = match e {
+        .Connection | .Busy | .Timeout => DATABASE_UNAVAILABLE,
+        _ => DATABASE_BROKEN,
+    }
+    fail .Technical { code: code.clone(), origin: "${e}" }
+}

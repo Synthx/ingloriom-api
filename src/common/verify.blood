@@ -1,0 +1,27 @@
+namespace ingloriom.common
+
+pub fn ensure<T>(move value: T, field: str, constraint: InvalidInputConstraint, holds: T -> bool) -> Result<T, Cause> {
+    if holds(value) { .Ok(move value) } else { .Err(.InvalidInput { field: field.clone(), constraint }) }
+}
+
+pub fn all<A, B>(move left: Result<A, Cause>, move right: Result<B, Cause>) -> Result<(A, B), Cause> {
+    match move (left, right) {
+        (.Ok(a), .Ok(b)) => .Ok((a, b)),
+        (.Err(a), .Err(b)) => .Err(.Composite { causes: [a, b] }),
+        (.Err(cause), .Ok(_)) | (.Ok(_), .Err(cause)) => .Err(cause),
+    }
+}
+
+pub fn is_not_empty(text: str) -> bool {
+    text.len() > 0
+}
+
+pub fn is_between_inclusive<T: std.Ord>(value: T, min: T, max: T) -> bool {
+    value >= min && value <= max
+}
+
+pub fn has_at_most_chars(text: str, max: u64) -> bool {
+    let count: u64 = 0
+    for _ in text.chars() { count += 1 }
+    count <= max
+}

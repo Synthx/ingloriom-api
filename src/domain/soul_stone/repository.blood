@@ -1,19 +1,19 @@
 namespace ingloriom
 
 pub service SoulStoneRepository {
-    fn list() -> Vec<SoulStoneEntity> fails { common.RestError }
+    fn list() -> Vec<SoulStoneEntity> fails { common.Cause }
 
-    fn find(id: SoulStoneSize) -> Option<SoulStoneEntity> fails { common.RestError }
+    fn find(id: SoulStoneSize) -> Option<SoulStoneEntity> fails { common.Cause }
 }
 
 layer SoulStoneRepository.Live: SoulStoneRepository needs { sql.Db, std.Log } {
-    fn list() -> Vec<SoulStoneEntity> fails { common.RestError } {
+    fn list() -> Vec<SoulStoneEntity> fails { common.Cause } {
         try {
             sql"SELECT ${SoulStoneEntity.cols()} FROM ${SoulStoneEntity.table()} ORDER BY ${SoulStoneEntity.c().max_level} ASC".query_as<SoulStoneEntity>()?
         } catch { e => common.log_and_fail_database(e)? }
     }
 
-    fn find(id: SoulStoneSize) -> Option<SoulStoneEntity> fails { common.RestError } {
+    fn find(id: SoulStoneSize) -> Option<SoulStoneEntity> fails { common.Cause } {
         try {
             SoulStoneEntity.find(id)?
         } catch { e => common.log_and_fail_database(e)? }
