@@ -44,8 +44,8 @@ pub fn Cause.client_message(c: Cause) -> str {
     }
 }
 
-pub fn log_and_fail_database<T>(e: sql.Error) -> T needs { std.Log } fails { Cause } {
-    std.Log.error("Database query failed: ${e}")
+pub fn log_and_fail_database<T>(query_name: str, e: sql.Error) -> T needs { std.Log } fails { Cause } {
+    std.Log.error("Database query ${query_name} failed: ${e}")
     let code = match e {
         .Connection | .Busy | .Timeout => DATABASE_UNAVAILABLE,
         _ => DATABASE_BROKEN,

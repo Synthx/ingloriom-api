@@ -10,7 +10,7 @@ layer PlayerRepository.Live: PlayerRepository needs { sql.Db, std.Log } {
     fn list() -> Vec<PlayerEntity> fails { common.Cause } {
         try {
             sql"SELECT ${PlayerEntity.cols()} FROM ${PlayerEntity.table()} ORDER BY ${PlayerEntity.c().created_at} ASC, ${PlayerEntity.c().name} ASC".query_as<PlayerEntity>()?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("players.list", e)? }
     }
 
     fn create(name: str, breed_id: u64) -> PlayerEntity fails { common.Cause } {
@@ -18,7 +18,7 @@ layer PlayerRepository.Live: PlayerRepository needs { sql.Db, std.Log } {
             sql"INSERT INTO ${PlayerEntity.table()} (name, breed_id) VALUES (${name}, ${breed_id}) RETURNING ${PlayerEntity.cols()}".returning_one<PlayerEntity>()?
         } catch {
             sql.Error.UniqueViolation => fail .Conflict { resource: "player", detail: "name.taken" },
-            e => common.log_and_fail_database(e)?,
+            e => common.log_and_fail_database("players.create", e)?,
         }
     }
 }

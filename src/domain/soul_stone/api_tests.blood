@@ -37,3 +37,14 @@ test "database errors get a 500, temporary or not" {
         assert http.call(.Get, "/soul-stones/large").status == 500
     }
 }
+
+test "database errors are logged with the name of the failed query" {
+    let logs = log.Ring.Buffer.new(8)
+    defer log.Ring.Buffer.close(move logs)
+    provide { sql.Recorder(.Postgres), std.sys.Clock.Fixed, std.Log.Null, log.Ring(logs), ApiStack, common.App.Problems } {
+        sql.RecorderCtrl.push_rows_err(.Connection)
+        let _ = http.call(.Get, "/soul-stones")
+    }
+    let messages = [record.msg.clone() for record in logs.snapshot()]
+    assert std.text.join(messages, "\n").contains("Database query soul_stones.list failed")
+}

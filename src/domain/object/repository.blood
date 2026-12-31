@@ -10,13 +10,13 @@ layer ObjectRepository.Live: ObjectRepository needs { sql.Db, std.Log } {
     fn list() -> Vec<ObjectEntity> fails { common.Cause } {
         try {
             sql"SELECT ${ObjectEntity.cols()} FROM ${ObjectEntity.table()}".query_as<ObjectEntity>()?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("objects.list", e)? }
     }
 
     fn find(id: u64) -> Option<ObjectEntity> fails { common.Cause } {
         try {
             ObjectEntity.find(id)?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("objects.find", e)? }
     }
 }
 
@@ -30,12 +30,12 @@ layer ObjectTypeRepository.Live: ObjectTypeRepository needs { sql.Db, std.Log } 
     fn list() -> Vec<ObjectTypeEntity> fails { common.Cause } {
         try {
             sql"SELECT ${ObjectTypeEntity.cols()} FROM ${ObjectTypeEntity.table()}".query_as<ObjectTypeEntity>()?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("object_types.list", e)? }
     }
 
     fn find(id: u64) -> Option<ObjectTypeEntity> fails { common.Cause } {
         try {
             ObjectTypeEntity.find(id)?
-        } catch { e => common.log_and_fail_database(e)? }
+        } catch { e => common.log_and_fail_database("object_types.find", e)? }
     }
 }
