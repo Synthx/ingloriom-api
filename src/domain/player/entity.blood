@@ -3,8 +3,9 @@ namespace ingloriom
 @derive(sql.Table, Eq, Show)
 @sql.Table(name: "players")
 pub struct PlayerEntity {
-    pub id: str,
-    pub email: str,
+    @sql.Table(pk: true)
+    pub name: str,
+    pub breed_id: u64,
     @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")
     pub created_at: common.Timestamp,
     @sql.Table(sql_type: "TIMESTAMPTZ", default_expr: "now()")

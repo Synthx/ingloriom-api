@@ -89,13 +89,13 @@ CREATE TABLE monsters (
             version: 20261231120600,
             name: "create_players",
             up: r#"
+CREATE COLLATION nocase (provider = icu, locale = 'und-u-ks-level2', deterministic = false);
 CREATE TABLE players (
-    id         TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
-    email      TEXT        NOT NULL,
+    name       TEXT        COLLATE nocase PRIMARY KEY,
+    breed_id   BIGINT      NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX players_email_key ON players (lower(email));
 "#,
         },
     ]
