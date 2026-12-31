@@ -4,7 +4,7 @@ HTTP API to track captured monsters for the Dofus Ocre quest. See `README.md` fo
 
 This is a Blood workspace (`workspace.blood`) with one package, `ingloriom`, at the root (`package.blood`). Capability `grants` for transitive dependencies go in `workspace.blood`.
 Run `blood guide` for syntax/laws, `blood guide std` for typed stdlib signatures, and `blood guide list` for all topics.
-Run `blood check` and `blood test` after edits (both auto-sync disk).
+Run `blood check`, `blood lint` and `blood test` after edits (all auto-sync disk).
 
 ## Layout
 
@@ -62,4 +62,4 @@ Write a test only when it covers real logic: a hand-written conversion, a branch
 6. Add a folder to `bruno-collection/` with a `folder.yml` and one request file per route, modelled on `bruno-collection/soul-stones/`.
 7. Update the status, routes and migration summary in `README.md`.
 
-Done when `blood check` and `blood test` pass.
+Done when `blood check`, `blood lint` and `blood test` pass.

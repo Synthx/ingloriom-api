@@ -83,6 +83,7 @@ Compose creates a database named `ingloriom`. To use another name, set `POSTGRES
 
 ```bash
 blood check
+blood lint
 blood test
 ```
 
