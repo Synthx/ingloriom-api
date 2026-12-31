@@ -5,18 +5,20 @@ namespace ingloriom.migrate
 fn migrations() -> Vec<sql.Migration> {
     [
         sql.Migration {
-            version: 20261229120000,
+            version: 20261231120000,
             name: "create_soul_stones",
             up: r#"
 CREATE TABLE soul_stones (
-    id        TEXT   PRIMARY KEY CHECK (id IN ('small', 'medium', 'large', 'huge')),
-    name      TEXT   NOT NULL,
-    max_level BIGINT NOT NULL CHECK (max_level > 0)
+    id         TEXT        PRIMARY KEY CHECK (id IN ('small', 'medium', 'large', 'huge')),
+    name       TEXT        NOT NULL,
+    max_level  BIGINT      NOT NULL CHECK (max_level > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 "#,
         },
         sql.Migration {
-            version: 20261229120100,
+            version: 20261231120100,
             name: "seed_soul_stones",
             up: r#"
 INSERT INTO soul_stones (id, name, max_level) VALUES
@@ -27,53 +29,34 @@ INSERT INTO soul_stones (id, name, max_level) VALUES
 "#,
         },
         sql.Migration {
-            version: 20261230120000,
-            name: "create_objects",
-            up: r#"
-CREATE TABLE objects (
-    id      BIGINT PRIMARY KEY,
-    name    TEXT   NOT NULL,
-    level   BIGINT NOT NULL CHECK (level >= 0),
-    icon_id BIGINT NOT NULL,
-    type_id BIGINT NOT NULL
-);
-"#,
-        },
-        sql.Migration {
-            version: 20261230120100,
+            version: 20261231120200,
             name: "create_object_types",
             up: r#"
 CREATE TABLE object_types (
-    id   BIGINT PRIMARY KEY,
-    name TEXT   NOT NULL
+    id         BIGINT      PRIMARY KEY,
+    name       TEXT        NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 "#,
         },
         sql.Migration {
-            version: 20261230120200,
-            name: "add_objects_type_id_fkey",
+            version: 20261231120300,
+            name: "create_objects",
             up: r#"
-ALTER TABLE objects
-    ADD CONSTRAINT objects_type_id_fkey FOREIGN KEY (type_id) REFERENCES object_types (id);
+CREATE TABLE objects (
+    id         BIGINT      PRIMARY KEY,
+    name       TEXT        NOT NULL,
+    level      BIGINT      NOT NULL CHECK (level >= 0),
+    icon_id    BIGINT      NOT NULL,
+    type_id    BIGINT      NOT NULL REFERENCES object_types (id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 "#,
         },
         sql.Migration {
-            version: 20261230120300,
-            name: "add_audit_columns",
-            up: r#"
-ALTER TABLE soul_stones
-    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
-ALTER TABLE objects
-    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
-ALTER TABLE object_types
-    ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    ADD COLUMN updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
-"#,
-        },
-        sql.Migration {
-            version: 20261230120400,
+            version: 20261231120400,
             name: "create_zones",
             up: r#"
 CREATE TABLE zones (
@@ -85,7 +68,7 @@ CREATE TABLE zones (
 "#,
         },
         sql.Migration {
-            version: 20261230120500,
+            version: 20261231120500,
             name: "create_monsters",
             up: r#"
 CREATE TABLE monsters (
@@ -103,24 +86,15 @@ CREATE TABLE monsters (
 "#,
         },
         sql.Migration {
-            version: 20261230120600,
-            name: "create_users",
+            version: 20261231120600,
+            name: "create_players",
             up: r#"
-CREATE TABLE users (
-    id         TEXT        PRIMARY KEY,
+CREATE TABLE players (
+    id         TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
     email      TEXT        NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-"#,
-        },
-        sql.Migration {
-            version: 20261230120700,
-            name: "rename_users_to_players",
-            up: r#"
-ALTER TABLE users RENAME TO players;
-ALTER TABLE players RENAME CONSTRAINT users_pkey TO players_pkey;
-ALTER TABLE players ALTER COLUMN id SET DEFAULT gen_random_uuid()::text;
 CREATE UNIQUE INDEX players_email_key ON players (lower(email));
 "#,
         },
