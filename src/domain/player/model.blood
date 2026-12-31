@@ -9,6 +9,13 @@ pub struct CreatePlayerRequest {
 
 @derive(std.Json, Eq, Show)
 @std.Json(rename_all: "camelCase")
+pub struct Breed {
+    pub id: u64,
+    pub name: str,
+}
+
+@derive(std.Json, Eq, Show)
+@std.Json(rename_all: "camelCase")
 pub struct Player {
     pub name: str,
     pub breed_id: u64,
