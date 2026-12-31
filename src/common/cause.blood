@@ -1,6 +1,7 @@
 namespace ingloriom.common
 
 pub const DATABASE_UNAVAILABLE: str = "database.unavailable"
+pub const DATABASE_QUERY_SYNTAX: str = "database.query.syntax"
 pub const DATABASE_BROKEN: str = "database.broken"
 
 @derive(Copy, Eq, Show)
@@ -48,6 +49,7 @@ pub fn log_and_fail_database<T>(query_name: str, e: sql.Error) -> T needs { std.
     std.Log.error("Database query ${query_name} failed: ${e}")
     let code = match e {
         .Connection | .Busy | .Timeout => DATABASE_UNAVAILABLE,
+        .Syntax { .. } => DATABASE_QUERY_SYNTAX,
         _ => DATABASE_BROKEN,
     }
     fail .Technical { code: code.clone(), origin: "${e}" }
