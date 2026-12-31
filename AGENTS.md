@@ -8,7 +8,7 @@ Run `blood check` and `blood test` after edits (both auto-sync disk).
 
 ## Layout
 
-- `src/main.blood`: server entry, wires the layers.
+- `src/main.blood`: server entry, wires the layers. The server and the migrations write to stderr through `std.Log` and its `log.Stderr` layer, never `std.sys.Stdio`; tests provide `std.Log.Null`.
 - `src/api.blood`: one mount per resource, and `ApiStack`, the group of layers behind the API.
 - `src/settings.blood`: server settings from `.env` and the environment. Add new variables here and in `.env.example`.
 - `src/common/`: `ingloriom.common` namespace, code shared across the package. Write `common.Timestamp` from `ingloriom`, `ingloriom.common.Timestamp` from sibling namespaces such as `ingloriom.migrate`.
@@ -16,7 +16,7 @@ Run `blood check` and `blood test` after edits (both auto-sync disk).
 - `src/common/database.blood`: `load_pool_config`, PostgreSQL pool configuration from `DATABASE_URL`, shared by the server and migrations.
 - `src/common/api_key.blood`: `App.ProblemsBehindApiKey`, answers `401` to requests without the `API_KEY` value in `X-API-Key`, then does what `App.Problems` does. The server provides it instead of `App.Problems`.
 - `src/common/problems.blood`: routing errors as RFC 7807 problem details.
-- `src/common/cause.blood`: `Cause`, every way a domain operation can fail, without HTTP knowledge, with its `log_message` and its client-safe `client_message`. `InvalidInputConstraint` lists the rules an `InvalidInput` can break: add a variant and its `code` for a new one. Services return it in a `Result`, repositories and routes declare `fails { common.Cause }`; `log_and_fail_database` logs a `sql.Error` and fails with its `Technical` cause.
+- `src/common/cause.blood`: `Cause`, every way a domain operation can fail, without HTTP knowledge, with its `log_message` and its client-safe `client_message`. `InvalidInputConstraint` lists the rules an `InvalidInput` can break: add a variant and its `code` for a new one. Services return it in a `Result`, repositories and routes declare `fails { common.Cause }`; `log_and_fail_database` logs a `sql.Error` with the name of the failed query (`"soul_stones.list"`) and fails with its `Technical` cause.
 - `src/common/cause_http.blood`: the HTTP answer to each `Cause`, through its `http.Status` and `http.Problem` impls. A new `Cause` variant needs its status here.
 - `src/common/verify.blood`: `ensure` checks a value against a rule and returns it in a `Result`; chain rules on one field with `.and_then`. `all` joins two `Result`s and reports both failures as one `Cause.Composite`. `is_not_empty`, `is_between_inclusive` and `has_at_most_chars` are reusable rules to call in the `ensure` closure.
 - `src/common/auditable.blood`: `Auditable` trait and `Timestamp` type.
