@@ -1,16 +1,26 @@
 namespace ingloriom
 
-layer Monsters.Live: Monsters needs { MonsterRepository } {
-    fn list() -> Vec<Monster> fails { common.RestError } {
-        let monsters = MonsterRepository.list()?
-        [Monster.from_entity(move monster) for monster in move monsters]
+pub service MonsterService {
+    fn list() -> Result<Vec<Monster>, common.RestError>
+
+    fn get(id: str) -> Result<Monster, common.RestError>
+}
+
+layer MonsterService.Live: MonsterService needs { MonsterRepository } {
+    fn list() -> Result<Vec<Monster>, common.RestError> {
+        try {
+            let monsters = MonsterRepository.list()?
+            [Monster.from_entity(move monster) for monster in move monsters]
+        }
     }
 
-    fn get(id: str) -> Monster fails { common.RestError } {
-        let found = MonsterRepository.find(id)?
-        let .Some(monster) = move found else {
-            fail .Missing { resource: "monster", name: id.clone() }
+    fn get(id: str) -> Result<Monster, common.RestError> {
+        try {
+            let found = MonsterRepository.find(id)?
+            let .Some(monster) = move found else {
+                fail common.RestError.Missing { resource: "monster", name: id.clone() }
+            }
+            Monster.from_entity(move monster)
         }
-        Monster.from_entity(move monster)
     }
 }

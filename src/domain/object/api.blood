@@ -9,6 +9,16 @@ service Objects {
     fn get(id: u64) -> Object fails { common.RestError }
 }
 
+layer Objects.Live: Objects needs { ObjectService } {
+    fn list() -> Vec<Object> fails { common.RestError } {
+        ObjectService.list()?
+    }
+
+    fn get(id: u64) -> Object fails { common.RestError } {
+        ObjectService.get(id)?
+    }
+}
+
 @derive(http.Api)
 service ObjectTypes {
     @http.get(path: "/")
@@ -16,4 +26,14 @@ service ObjectTypes {
 
     @http.get(path: "/{id}")
     fn get(id: u64) -> ObjectType fails { common.RestError }
+}
+
+layer ObjectTypes.Live: ObjectTypes needs { ObjectTypeService } {
+    fn list() -> Vec<ObjectType> fails { common.RestError } {
+        ObjectTypeService.list()?
+    }
+
+    fn get(id: u64) -> ObjectType fails { common.RestError } {
+        ObjectTypeService.get(id)?
+    }
 }

@@ -41,10 +41,10 @@ layer Api.Live: Api needs { SoulStones, Objects, ObjectTypes, Monsters, Players 
 }
 
 layer ApiStack = {
-    SoulStoneRepository.Live, SoulStones.Live,
-    ObjectRepository.Live, Objects.Live,
-    ObjectTypeRepository.Live, ObjectTypes.Live,
-    MonsterRepository.Live, Monsters.Live,
-    PlayerRepository.Live, Players.Live,
+    SoulStoneRepository.Live, SoulStoneService.Live, SoulStones.Live,
+    ObjectRepository.Live, ObjectService.Live, Objects.Live,
+    ObjectTypeRepository.Live, ObjectTypeService.Live, ObjectTypes.Live,
+    MonsterRepository.Live, MonsterService.Live, Monsters.Live,
+    PlayerRepository.Live, PlayerService.Live, Players.Live,
     Api.Live, Api.Http.App,
 }

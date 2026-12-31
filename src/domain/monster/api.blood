@@ -8,3 +8,13 @@ service Monsters {
     @http.get(path: "/{id}")
     fn get(id: str) -> Monster fails { common.RestError }
 }
+
+layer Monsters.Live: Monsters needs { MonsterService } {
+    fn list() -> Vec<Monster> fails { common.RestError } {
+        MonsterService.list()?
+    }
+
+    fn get(id: str) -> Monster fails { common.RestError } {
+        MonsterService.get(id)?
+    }
+}

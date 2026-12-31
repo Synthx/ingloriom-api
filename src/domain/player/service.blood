@@ -1,15 +1,25 @@
 namespace ingloriom
 
-layer Players.Live: Players needs { PlayerRepository } {
-    fn list() -> Vec<Player> fails { common.RestError } {
-        let players = PlayerRepository.list()?
-        [Player.from_entity(move player) for player in move players]
+pub service PlayerService {
+    fn list() -> Result<Vec<Player>, common.RestError>
+
+    fn create(new_player: CreatePlayerRequest) -> Result<Player, common.RestError>
+}
+
+layer PlayerService.Live: PlayerService needs { PlayerRepository } {
+    fn list() -> Result<Vec<Player>, common.RestError> {
+        try {
+            let players = PlayerRepository.list()?
+            [Player.from_entity(move player) for player in move players]
+        }
     }
 
-    fn create(new_player: CreatePlayerRequest) -> http.With<Player> fails { common.RestError } {
-        if new_player.name == "" { fail .Invalid { client_detail: "a name is required" } }
+    fn create(new_player: CreatePlayerRequest) -> Result<Player, common.RestError> {
+        try {
+            if new_player.name == "" { fail common.RestError.Invalid { client_detail: "a name is required" } }
 
-        let player = PlayerRepository.create(new_player.name, new_player.breed_id)?
-        http.With.created(Player.from_entity(move player))
+            let player = PlayerRepository.create(new_player.name, new_player.breed_id)?
+            Player.from_entity(move player)
+        }
     }
 }

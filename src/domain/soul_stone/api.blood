@@ -8,3 +8,13 @@ service SoulStones {
     @http.get(path: "/{id}")
     fn get(id: SoulStoneSize) -> SoulStone fails { common.RestError }
 }
+
+layer SoulStones.Live: SoulStones needs { SoulStoneService } {
+    fn list() -> Vec<SoulStone> fails { common.RestError } {
+        SoulStoneService.list()?
+    }
+
+    fn get(id: SoulStoneSize) -> SoulStone fails { common.RestError } {
+        SoulStoneService.get(id)?
+    }
+}
